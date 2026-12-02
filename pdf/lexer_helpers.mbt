@@ -4,7 +4,7 @@ fn is_ascii_digit(byte : Byte) -> Bool {
 }
 
 ///|
-fn scan_ascii_digits(input : BytesView, start : Int) -> Int {
+fn scan_ascii_digits(input : BytesView, start : Int32) -> Int32 {
   let length = input.length()
   for end = start; end < length; end = end + 1 {
     if !is_ascii_digit(input[end]) {
@@ -15,7 +15,7 @@ fn scan_ascii_digits(input : BytesView, start : Int) -> Int {
 }
 
 ///|
-fn scan_byte(input : BytesView, start : Int, byte : Byte) -> Int {
+fn scan_byte(input : BytesView, start : Int32, byte : Byte) -> Int32 {
   let length = input.length()
   for end = start; end < length; end = end + 1 {
     if input[end] != byte {
@@ -26,7 +26,7 @@ fn scan_byte(input : BytesView, start : Int, byte : Byte) -> Int {
 }
 
 ///|
-fn pdf_eol_length(input : BytesView) -> Int? {
+fn pdf_eol_length(input : BytesView) -> Int32? {
   match input {
     [b'\r', b'\n', ..] => Some(2)
     [b'\r', ..] | [b'\n', ..] => Some(1)
@@ -35,7 +35,7 @@ fn pdf_eol_length(input : BytesView) -> Int? {
 }
 
 ///|
-fn xref_eol_length(input : BytesView) -> Int? {
+fn xref_eol_length(input : BytesView) -> Int32? {
   match input {
     [b' ', b'\r', ..] | [b' ', b'\n', ..] => Some(2)
     _ => pdf_eol_length(input)
@@ -43,14 +43,14 @@ fn xref_eol_length(input : BytesView) -> Int? {
 }
 
 ///|
-fn starts_with_at(input : BytesView, start : Int, prefix : BytesView) -> Bool {
+fn starts_with_at(input : BytesView, start : Int32, prefix : BytesView) -> Bool {
   start >= 0 &&
   start + prefix.length() <= input.length() &&
   input[start:start + prefix.length()] == prefix
 }
 
 ///|
-fn scan_pdf_object_whitespace(input : BytesView) -> Int {
+fn scan_pdf_object_whitespace(input : BytesView) -> Int32 {
   for end = 0; end < input.length(); end = end + 1 {
     match input[end] {
       b' ' | b'\t' | b'\f' | b'\x00' => ()
@@ -61,7 +61,7 @@ fn scan_pdf_object_whitespace(input : BytesView) -> Int {
 }
 
 ///|
-fn scan_exponent(input : BytesView, start : Int) -> Int {
+fn scan_exponent(input : BytesView, start : Int32) -> Int32 {
   if start >= input.length() || (input[start] != b'e' && input[start] != b'E') {
     return start
   }
@@ -79,7 +79,7 @@ fn scan_exponent(input : BytesView, start : Int) -> Int {
 }
 
 ///|
-fn scan_pdf_real(input : BytesView) -> Int {
+fn scan_pdf_real(input : BytesView) -> Int32 {
   let mut start = 0
   if input is [b'-', ..] {
     start = 1
@@ -113,7 +113,7 @@ fn scan_pdf_real(input : BytesView) -> Int {
 }
 
 ///|
-fn scan_pdf_integer(input : BytesView) -> Int {
+fn scan_pdf_integer(input : BytesView) -> Int32 {
   let mut start = 0
   if input is [b'-', ..] {
     start = 1
@@ -122,7 +122,7 @@ fn scan_pdf_integer(input : BytesView) -> Int {
     return 0
   }
   match input[start] {
-    b'1'..=b'9' => scan_ascii_digits(input, start)
+    b'1'..<=b'9' => scan_ascii_digits(input, start)
     b'0' => {
       let after_zero = start + 1
       if after_zero + 1 < input.length() &&
@@ -148,7 +148,7 @@ fn scan_pdf_integer(input : BytesView) -> Int {
 }
 
 ///|
-fn scan_pdf_indirect(input : BytesView) -> Int {
+fn scan_pdf_indirect(input : BytesView) -> Int32 {
   let object_end = scan_ascii_digits(input, 0)
   if object_end == 0 {
     return 0
@@ -180,7 +180,7 @@ fn scan_pdf_indirect(input : BytesView) -> Int {
 }
 
 ///|
-fn scan_pdf_hex_string(input : BytesView) -> Int {
+fn scan_pdf_hex_string(input : BytesView) -> Int32 {
   guard input is [b'<', ..] else { return 0 }
   for end = 1; end < input.length(); end = end + 1 {
     match input[end] {

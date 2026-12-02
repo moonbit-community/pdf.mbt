@@ -2,9 +2,9 @@
 package "illusory0x0/pdf/fmt"
 
 // Values
-pub fn format_count(Bytes, Array[&Format]) -> Int raise
+pub fn format_count(Bytes, Array[&Format]) -> Int32 raise
 
-pub fn format_write(Bytes, Array[&Format], Memory, Int) -> Int raise
+pub fn format_write(Bytes, Array[&Format], Memory, Int32) -> Int32 raise
 
 // Errors
 
@@ -13,7 +13,7 @@ pub(all) struct BigEndian[T](T)
 pub impl[T : BigEndianFormat] Format for BigEndian[T]
 
 pub(all) enum Center[T] {
-  Center(T, width~ : Int, padding~ : Byte)
+  Center(T, width~ : Int32, padding~ : Byte)
 }
 pub impl[T : Format] Format for Center[T]
 
@@ -24,7 +24,7 @@ pub(all) struct HexUpper[T](T)
 pub impl[T : HexUpperFormat] Format for HexUpper[T]
 
 pub(all) enum Left[T] {
-  Left(T, width~ : Int, padding~ : Byte)
+  Left(T, width~ : Int32, padding~ : Byte)
 }
 pub impl[T : Format] Format for Left[T]
 
@@ -33,14 +33,14 @@ pub impl[T : LittleEndianFormat] Format for LittleEndian[T]
 
 type Memory
 #alias("_[_]")
-pub fn Memory::get(Self, Int) -> Byte
-pub fn Memory::length(Self) -> Int
-pub fn Memory::make(Int, Byte) -> Self
+pub fn Memory::get(Self, Int32) -> Byte
+pub fn Memory::length(Self) -> Int32
+pub fn Memory::make(Int32, Byte) -> Self
 #alias("_[_]=_")
-pub fn Memory::set(Self, Int, Byte) -> Unit
+pub fn Memory::set(Self, Int32, Byte) -> Unit
 
 pub(all) enum Right[T] {
-  Right(T, width~ : Int, padding~ : Byte)
+  Right(T, width~ : Int32, padding~ : Byte)
 }
 pub impl[T : Format] Format for Right[T]
 
@@ -48,24 +48,24 @@ pub impl[T : Format] Format for Right[T]
 
 // Traits
 pub(open) trait BigEndianFormat {
-  fn write(Self, Memory, Int) -> Int
-  fn count(Self) -> Int
+  fn write(Self, Memory, Int32) -> Int32
+  fn count(Self) -> Int32
 }
-pub impl BigEndianFormat for Int
+pub impl BigEndianFormat for Int32
 pub impl BigEndianFormat for Int16
-pub impl BigEndianFormat for UInt
+pub impl BigEndianFormat for UInt32
 pub impl BigEndianFormat for UInt16
 
 pub(open) trait Format {
   #as_free_fn
-  fn write(Self, Memory, Int) -> Int
+  fn write(Self, Memory, Int32) -> Int32
   #as_free_fn
-  fn count(Self) -> Int
+  fn count(Self) -> Int32
 }
 pub impl Format for Byte
-pub impl Format for Int
+pub impl Format for Int32
 pub impl Format for Int16
-pub impl Format for UInt
+pub impl Format for UInt32
 pub impl Format for UInt16
 pub impl Format for Double
 pub impl Format for Bytes
@@ -75,28 +75,28 @@ pub impl[A : Format, B : Format] Format for (A, B)
 pub impl Format for BytesView
 
 pub(open) trait HexLowerFormat {
-  fn write(Self, Memory, Int) -> Int
-  fn count(Self) -> Int
+  fn write(Self, Memory, Int32) -> Int32
+  fn count(Self) -> Int32
 }
-pub impl HexLowerFormat for Int
+pub impl HexLowerFormat for Int32
 pub impl HexLowerFormat for Int16
-pub impl HexLowerFormat for UInt
+pub impl HexLowerFormat for UInt32
 pub impl HexLowerFormat for UInt16
 
 pub(open) trait HexUpperFormat {
-  fn write(Self, Memory, Int) -> Int
-  fn count(Self) -> Int
+  fn write(Self, Memory, Int32) -> Int32
+  fn count(Self) -> Int32
 }
-pub impl HexUpperFormat for Int
+pub impl HexUpperFormat for Int32
 pub impl HexUpperFormat for Int16
-pub impl HexUpperFormat for UInt
+pub impl HexUpperFormat for UInt32
 pub impl HexUpperFormat for UInt16
 
 pub(open) trait LittleEndianFormat {
-  fn write(Self, Memory, Int) -> Int
-  fn count(Self) -> Int
+  fn write(Self, Memory, Int32) -> Int32
+  fn count(Self) -> Int32
 }
-pub impl LittleEndianFormat for Int
+pub impl LittleEndianFormat for Int32
 pub impl LittleEndianFormat for Int16
-pub impl LittleEndianFormat for UInt
+pub impl LittleEndianFormat for UInt32
 pub impl LittleEndianFormat for UInt16

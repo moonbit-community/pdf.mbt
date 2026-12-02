@@ -8,8 +8,8 @@
 fn write_pdf_string(
   pdf_string : Bytes,
   buffer : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   let mut offset = start
   offset += @fmt.write(b"(", buffer, offset)
   for x in pdf_string {
@@ -36,7 +36,11 @@ fn write_pdf_string(
 }
 
 ///|
-fn write_pdf_name(pdf_name : Bytes, buffer : @fmt.Memory, start : Int) -> Int {
+fn write_pdf_name(
+  pdf_name : Bytes,
+  buffer : @fmt.Memory,
+  start : Int32,
+) -> Int32 {
   let mut offset = start
   if needs_processing(pdf_name) {
     if pdf_name == b"" || pdf_name[0] != b'/' {
@@ -61,8 +65,8 @@ const HEX_DIGITS = b"0123456789ABCDEF"
 fn write_pdf_name_inner(
   pdf_name : BytesView,
   buffer : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   let mut offset = start
   for ch in pdf_name {
     match ch {
@@ -114,8 +118,8 @@ fn is_delimiter(x : Byte) -> Bool {
 pub impl @fmt.Format for Object with fn write(
   value : Object,
   buffer : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   try {
     match value {
       Null => @fmt.write(b"null", buffer, start)
@@ -191,7 +195,7 @@ pub impl @fmt.Format for Object with fn write(
 }
 
 ///|
-pub impl @fmt.Format for Object with fn count(value : Object) -> Int {
+pub impl @fmt.Format for Object with fn count(value : Object) -> Int32 {
   match value {
     Null => 4 // "null"
     Boolean(true) => 4 // "true"

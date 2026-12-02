@@ -1,13 +1,13 @@
 ///|
 test "ToJson for GraphicOperator" {
   let op1 = Op_w(1.5)
-  let json1 = op1.to_json()
+  let json1 = ToJson::to_json(op1)
   json_inspect(json1, content={ "op": "w", "width": 1.5 })
   let op2 = Op_Tj(b"Hello World")
-  let json2 = op2.to_json()
+  let json2 = ToJson::to_json(op2)
   json_inspect(json2, content={ "op": "Tj", "text": "Hello World" })
   let op3 = Op_q
-  let json3 = op3.to_json()
+  let json3 = ToJson::to_json(op3)
   json_inspect(json3, content={ "op": "q" })
 }
 
@@ -19,7 +19,7 @@ test "ToJson for File" {
     objects: [Null, Boolean(true)],
     trailer: Dictionary([]),
   }
-  let json = file.to_json()
+  let json = ToJson::to_json(file)
   json_inspect(json, content={
     "major": 1,
     "minor": 7,
@@ -38,7 +38,7 @@ test "ToJson for TransformMatrix" {
     e: 0.0,
     f: 0.0,
   }
-  let json = matrix.to_json()
+  let json = ToJson::to_json(matrix)
   json_inspect(json, content={
     "a": 1.0,
     "b": 0.0,
@@ -52,7 +52,7 @@ test "ToJson for TransformMatrix" {
 ///|
 test "ToJson for ContentStream" {
   let stream = ContentStream([Op_q, Op_w(2.0), Op_Q])
-  let json = stream.to_json()
+  let json = ToJson::to_json(stream)
   json_inspect(json, content={
     "operators": [{ "op": "q" }, { "op": "w", "width": 2.0 }, { "op": "Q" }],
   })
@@ -61,21 +61,21 @@ test "ToJson for ContentStream" {
 ///|
 test "ToJson for StandardFont" {
   let font1 = TimesRoman
-  let json1 = font1.to_json()
+  let json1 = ToJson::to_json(font1)
   json_inspect(json1, content="Times-Roman")
   let font2 = HelveticaBold
-  let json2 = font2.to_json()
+  let json2 = ToJson::to_json(font2)
   json_inspect(json2, content="Helvetica-Bold")
   let font3 = CourierOblique
-  let json3 = font3.to_json()
+  let json3 = ToJson::to_json(font3)
   json_inspect(json3, content="Courier-Oblique")
 }
 
 ///|
 fn bytes_concat(bs : Array[Bytes]) -> Bytes {
-  let buffer = Buffer(size_hint=1024)
+  let buffer = Buffer(capacity=1024)
   for b in bs {
-    buffer.write_bytes(b)
+    buffer.write_bytesview(b)
   }
   buffer.to_bytes()
 }
@@ -267,7 +267,7 @@ test {
 ///|
 fn[A, B] array_scanl(xs : Array[A]) -> (B, (B, A) -> B) -> Array[B] {
   fn(init : B, f : (B, A) -> B) -> Array[B] {
-    let result : Array[B] = Array::new()
+    let result : Array[B] = []
     result.push(init)
     let mut acc = init
     for x in xs {

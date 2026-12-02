@@ -25,8 +25,8 @@ Implement the `@fmt.Format` trait for your types:
 ```mbt nocheck
 ///|
 struct Point {
-  x : Int
-  y : Int
+  x : Int32
+  y : Int32
 }
 
 ///|
@@ -41,7 +41,7 @@ impl @fmt.Format for Point with fn write(self, buf, start) {
 
 ///|
 test "custom formatter" {
-  let p = Point::{ x: 10, y: 20 }
+  let p = Point::{ x: 10, y: 20, }
   let cnt = @fmt.count(p)
   let buf = @fmt.Memory::make(cnt, 0)
   let ofs = @fmt.write(p, buf, 0)
@@ -74,7 +74,7 @@ test "hex formatting" {
 test "endianness formatting" {
   // Use a large reusable buffer (1024 bytes) for efficiency
   let buf = @fmt.Memory::make(1024, 0)
-  let value : Int = 0x12345678
+  let value : Int32 = 0x12345678
 
   // Big-endian: most significant byte first
   let be_ofs = @fmt.write(@fmt.BigEndian(value), buf, 0)
@@ -141,20 +141,20 @@ test "combined formatting" {
 ```mbt nocheck
 ///|
 /// Convert memory buffer to string with C-style escape sequences
-fn string_of_memory(mem : @fmt.Memory, len : Int) -> String {
+fn string_of_memory(mem : @fmt.Memory, len : Int32) -> String {
   ascii_string_of_bytesview(bytes_of_memory_with_len(mem, len))
 }
 
 ///|
 /// Convert memory buffer to bytes
-fn bytes_of_memory_with_len(mem : @fmt.Memory, len : Int) -> Bytes {
+fn bytes_of_memory_with_len(mem : @fmt.Memory, len : Int32) -> Bytes {
   Bytes::makei(len, i => mem[i])
 }
 
 ///|
 /// C-style string escaping for debugging/logging
 pub fn ascii_string_of_bytesview(data : BytesView) -> String {
-  let buffer = StringBuilder::new(size_hint=data.length() * 2)
+  let buffer = StringBuilder(capacity=data.length() * 2)
   for b in data {
     match b {
       '\\' => buffer.write_string("\\\\")

@@ -6,12 +6,13 @@ import {
   "illusory0x0/pdf/pdf",
   "moonbit-community/cmark/cmark",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 pub fn ascii_string_of_bytesview(BytesView) -> String
 
-pub fn bytes_of_memory(@fmt.Memory, Int) -> Bytes
+pub fn bytes_of_memory(@fmt.Memory, Int32) -> Bytes
 
 pub fn define_catalog(pages~ : @pdf.Object) -> @pdf.Object
 
@@ -21,7 +22,7 @@ pub fn define_fonts(fonts~ : Array[(Bytes, @pdf.Object)]) -> (Bytes, @pdf.Object
 
 pub fn define_icc(icc~ : Bytes) -> @pdf.Object
 
-pub fn define_jpeg_image(image~ : Bytes, width~ : Int, height~ : Int, bpc~ : Int, icc~ : Int) -> @pdf.Object
+pub fn define_jpeg_image(image~ : Bytes, width~ : Int32, height~ : Int32, bpc~ : Int32, icc~ : Int32) -> @pdf.Object
 
 pub fn define_page(contents~ : @pdf.Object, parent~ : @pdf.Object, resources~ : Array[(Bytes, @pdf.Object)]) -> @pdf.Object
 
@@ -33,20 +34,21 @@ pub fn make_pdf(@pdf.Object, Array[@pdf.Object]) -> @pdf.File
 
 pub fn markdown_to_bytes(String) -> Bytes
 
-pub fn string_of_memory(@fmt.Memory, Int) -> String
+pub fn string_of_memory(@fmt.Memory, Int32) -> String
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug, @json.ToJson)
 pub(all) enum Block {
-  Heading(level~ : Int, text~ : String)
+  Heading(level~ : Int32, text~ : String)
   Paragraph(Array[Inline])
   BlankLine
   CodeBlock(language~ : String, code~ : Array[Bytes])
   MoonBitCodeBlock(Array[Array[ColorSpaned]])
   Blocks(Array[Block])
   List(Array[Block])
-} derive(ToJson, @debug.Debug)
+}
 pub fn Block::from_cmark(@cmark.Block) -> Self
 
 type Canvas
@@ -74,7 +76,7 @@ pub fn Canvas::set_leading(Self, Double) -> Unit
 pub fn Canvas::set_line_width(Self, Double) -> Unit
 pub fn Canvas::set_rgb_fill_color(Self, Double, Double, Double) -> Unit
 pub fn Canvas::set_rgb_stroke_color(Self, Double, Double, Double) -> Unit
-pub fn Canvas::set_text_rendering_mode(Self, Int) -> Unit
+pub fn Canvas::set_text_rendering_mode(Self, Int32) -> Unit
 pub fn Canvas::set_text_rise(Self, Double) -> Unit
 pub fn Canvas::set_word_spacing(Self, Double) -> Unit
 pub fn Canvas::show_text(Self, Bytes) -> Unit
@@ -83,32 +85,37 @@ pub fn Canvas::stroke(Self) -> Unit
 pub fn Canvas::to_array(Self) -> Array[@pdf.GraphicOperator]
 pub fn Canvas::to_content(Self) -> @pdf.ContentStream
 
-type ColorSpaned derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+type ColorSpaned
 
-pub(all) struct Doc(Array[Block]) derive(ToJson, @debug.Debug)
+#derive(@debug.Debug, @json.ToJson)
+pub(all) struct Doc(Array[Block])
 pub fn Doc::from_cmark(@cmark.Doc) -> Self
 pub fn Doc::to_flatheadings(Self) -> Array[FlatHeading]
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct FlatHeading {
-  num : Array[Int]
+  num : Array[Int32]
   text : String
-} derive(ToJson, @debug.Debug)
+}
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) enum Inline {
   Plain(String)
   StrongEmphasis(String)
   Emphasis(String)
   StrongEmphasis_Emphasis(String)
   CodeSpan(String)
-} derive(ToJson, @debug.Debug)
+}
 pub fn Inline::from_cmark(@cmark.Inline) -> Array[Self]
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) enum TokenStyle {
   Keyword
   Num
   Str
   Other
-} derive(ToJson, @debug.Debug)
+}
 
 // Type aliases
 pub using @pdf {type ContentStream}

@@ -19,24 +19,24 @@ let syntax_err = "invalid syntax"
 let base_err = "invalid base"
 
 ///|
-fn tokenize_as_result(s : BytesView, base~ : Int) -> Result[Int64, String] {
+fn tokenize_as_result(s : BytesView, base~ : Int32) -> Result[Int64, String] {
   try {
     let (val, advance_len) = @lexer_bytes.tokenize_int64(s, base~)
     // Note: advance_len is expected to equal s.length() for complete parsing
     inspect(advance_len, content=s.length().to_string())
     Ok(val)
   } catch {
-    error => Err(error.to_string())
+    error => Err(Show::to_string(error))
   }
 }
 
 ///|
 fn tokenize_tuple_as_result(
   s : BytesView,
-  base? : Int = 0,
-) -> Result[(Int64, Int), String] {
+  base~ : Int32 = 0,
+) -> Result[(Int64, Int32), String] {
   Ok(@lexer_bytes.tokenize_int64(s, base~)) catch {
-    error => Err(error.to_string())
+    error => Err(Show::to_string(error))
   }
 }
 
@@ -50,7 +50,7 @@ test "tokenize_int64_invalid_base" {
 
 ///|
 test "tokenize_int64_uncovered_lines" {
-  let tests : Array[(BytesView, Int, Result[Int64, String])] = [
+  let tests : Array[(BytesView, Int32, Result[Int64, String])] = [
     // Test cases for uncovered lines in strconv/int.mbt:69
     (b"A", 16, Ok(10L)),
     (b"a", 16, Ok(10L)),

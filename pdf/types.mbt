@@ -1,14 +1,16 @@
 ///|
-pub(all) struct Stream(Bytes) derive(ToJson)
+#derive(ToJson)
+pub(all) struct Stream(Bytes)
 
 ///|
 /// pdf object 
+#derive(ToJson)
 pub(all) enum Object {
   /// `null` keyword
   Null
   /// `true` or `false` keyword
   Boolean(Bool)
-  Integer(Int)
+  Integer(Int32)
   Real(Double)
   /// PDF string can be represented in two ways:
   /// - `Literal string`: enclosed in parentheses `(...)`
@@ -75,8 +77,8 @@ pub(all) enum Object {
   /// ...
   /// endobj
   /// `
-  Indirect(Int)
-} derive(ToJson)
+  Indirect(Int32)
+}
 
 ///|
 /// 
@@ -93,9 +95,9 @@ pub(all) enum GraphicOperator {
   /// set line width
   Op_w(Double)
   /// set line cap
-  Op_J(Int)
+  Op_J(Int32)
   /// set line join 
-  Op_j(Int)
+  Op_j(Int32)
   /// set miter limit
   Op_M(Double)
   /// set dash pattern
@@ -175,7 +177,7 @@ pub(all) enum GraphicOperator {
   /// set font size 
   Op_Tf(Bytes, Double)
   /// set text rendering mode 
-  Op_Tr(Int)
+  Op_Tr(Int32)
   /// set text rise 
   Op_Ts(Double)
   /// move to start of next line, offset from start of current line by (x, y)
@@ -294,8 +296,8 @@ pub(all) enum GraphicOperator {
 
 ///|
 pub(all) struct File {
-  major : Int
-  minor : Int
+  major : Int32
+  minor : Int32
   objects : Array[Object]
   trailer : Object
 }
@@ -345,6 +347,7 @@ pub(all) enum StandardFont {
 
 ///|
 /// PDF file without parsed objects, only lexed structures and bytes
+#derive(Eq, Debug)
 pub(all) struct LexFile {
   header : LexHeader
   body : LexBody
@@ -376,34 +379,37 @@ pub(all) struct LexFile {
   ///
   xref_table : LexXRefTable
   trailer : BytesView
-  start_xref_bytes_offset : Int
-} derive(Eq, Debug)
+  start_xref_bytes_offset : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LexHeader {
-  major : Int
-  minor : Int
-} derive(Eq, Debug)
+  major : Int32
+  minor : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LexObj {
   /// 0-based position in the file
   /// this is used to validate xref table entries
-  start_bytes_offset : Int
-  object_num : Int
-  generation_num : Int
+  start_bytes_offset : Int32
+  object_num : Int32
+  generation_num : Int32
   obj_bytes : BytesView
-} derive(Eq, Debug)
+}
 
 ///|
-struct LexBody(FixedArray[LexObj]) derive(Eq, Debug)
+#derive(Eq, Debug)
+struct LexBody(FixedArray[LexObj])
 
 ///|
-pub fn LexBody::length(self : LexBody) -> Int = "%fixedarray.length"
+pub fn LexBody::length(self : LexBody) -> Int32 = "%fixedarray.length"
 
 ///|
 #alias("_[_]")
-pub fn LexBody::get(self : LexBody, index : Int) -> LexObj = "%fixedarray.get"
+pub fn LexBody::get(self : LexBody, index : Int32) -> LexObj = "%fixedarray.get"
 
 ///|
 pub fn LexBody::from(array : Array[LexObj]) -> LexBody {
@@ -416,21 +422,24 @@ pub fn LexBody::iter(self : LexBody) -> Iter[LexObj] {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LexXRefTable {
   entries : Array[LexXRefEntry]
-  start_num : Int
-} derive(Eq, Debug)
+  start_num : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LexXRefEntry {
-  bytes_offset : Int
+  bytes_offset : Int32
   /// most of cases is 0
-  generation_num : Int
+  generation_num : Int32
   state : LexEntryState
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum LexEntryState {
   InUse
   Free
-} derive(Eq, Debug)
+}

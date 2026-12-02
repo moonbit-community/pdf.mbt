@@ -13,7 +13,9 @@
 // limitations under the License.
 
 ///|
-fn tokenize_double_as_result(str : BytesView) -> Result[(Double, Int), String] {
+fn tokenize_double_as_result(
+  str : BytesView,
+) -> Result[(Double, Int32), String] {
   Ok(@lexer_bytes.tokenize_double(str)) catch {
     LexError(err) => Err(err)
   }

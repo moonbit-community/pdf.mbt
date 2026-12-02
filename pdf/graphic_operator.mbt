@@ -2,8 +2,8 @@
 pub impl @fmt.Format for GraphicOperator with fn write(
   value : GraphicOperator,
   buffer : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   try {
     match value {
       Op_w(w) => @fmt.format_write(b" {} w", [w], buffer, start)
@@ -171,7 +171,7 @@ pub impl @fmt.Format for GraphicOperator with fn write(
 }
 
 ///|
-pub impl @fmt.Format for GraphicOperator with fn count(value : GraphicOperator) -> Int {
+pub impl @fmt.Format for GraphicOperator with fn count(value : GraphicOperator) -> Int32 {
   match value {
     // " {} w" = 1 + count(w) + 2 = count(w) + 3
     Op_w(w) => @fmt.count(w) + 3

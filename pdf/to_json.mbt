@@ -208,7 +208,7 @@ pub impl ToJson for LexObj with fn to_json(self) {
 
 ///|
 pub impl ToJson for LexBody with fn to_json(self) {
-  self.0.to_json()
+  ToJson::to_json(self.0)
 }
 
 ///|
@@ -239,7 +239,7 @@ test "ToJson implementations" {
   let free : LexEntryState = Free
   json_inspect(in_use, content="InUse")
   json_inspect(free, content="Free")
-  let header : LexHeader = { major: 1, minor: 7 }
+  let header : LexHeader = { major: 1, minor: 7, }
   json_inspect(header, content={ "major": 1, "minor": 7 })
   let entry : LexXRefEntry = {
     bytes_offset: 123,

@@ -1,7 +1,6 @@
 import {
   "illusory0x0/pdf/fmt",
   "illusory0x0/pdf/lexer_bytes",
-  "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "moonbitlang/core/json",
@@ -10,14 +9,13 @@ import {
 
 import {
   "moonbitlang/x/fs",
-  "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "moonbitlang/core/test",
 } for "test"
 
 rule(
   name: "moonyacc",
-  command: "moon runwasm moonbitlang/yacc@0.7.19 --external-tokens $input -o $output",
+  command: "moonx moonbitlang/yacc@0.7.27 --external-tokens $input -o $output",
 )
 
 dev_build(

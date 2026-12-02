@@ -2,10 +2,8 @@ import {
   "moonbitlang/x/fs",
   "moonbitlang/lexer",
   "moonbitlang/lexer/tokens",
-  "moonbitlang/lexer/basic",
   "moonbit-community/cmark/cmark",
   "illusory0x0/pdf/pdf",
   "illusory0x0/pdf/fmt",
-  "moonbitlang/core/buffer",
   "moonbitlang/core/test",
 }

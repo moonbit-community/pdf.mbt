@@ -25,22 +25,24 @@ priv struct Number {
 
 ///|
 /// Returns the remaining slice, the parsed number, and the number of digits parsed.
-fn tokenize_digits(s : BytesView, x : UInt64) -> (BytesView, UInt64, Int) {
+fn tokenize_digits(s : BytesView, x : UInt64) -> (BytesView, UInt64, Int32) {
   s.fold_digits(x, (digit, acc : UInt64) => {
-    acc * 10UL + UInt64::extend_uint(digit.reinterpret_as_uint())
+    acc * 10UL + digit.reinterpret_as_uint().to_uint64()
   })
 }
 
 ///|
-fn try_tokenize_19digits(s : BytesView, x : UInt64) -> (BytesView, UInt64, Int) {
+fn try_tokenize_19digits(
+  s : BytesView,
+  x : UInt64,
+) -> (BytesView, UInt64, Int32) {
   let mut x = x
   let mut len = 0
   for s = s {
     match s {
-      [b'0'..=b'9' as ch, .. rest] if x < min_19digit_int => {
+      [b'0'..<=b'9' as ch, .. rest] if x < min_19digit_int => {
         len += 1
-        x = x * 10UL +
-          UInt64::extend_uint((ch.to_int() - '0').reinterpret_as_uint()) // no overflows here
+        x = x * 10UL + (ch.to_int() - '0').reinterpret_as_uint().to_uint64() // no overflows here
         continue rest
       }
       [b'_', .. rest] => continue rest
@@ -62,7 +64,7 @@ fn tokenize_scientific(s : BytesView) -> (BytesView, Int64)? {
     neg_exp = ch == b'-'
     s = rest
   }
-  if s is [b'0'..=b'9', ..] {
+  if s is [b'0'..<=b'9', ..] {
     let (s, exp_num, _) = s.fold_digits(exp_num, (digit, exp_num : Int64) => {
       if exp_num < 0x10000L {
         10L * exp_num + digit.to_int64() // no overflows here
@@ -82,7 +84,7 @@ fn tokenize_scientific(s : BytesView) -> (BytesView, Int64)? {
 
 ///|
 /// Parse the number from the BytesView, returning the number and the length of the parsed BytesView.
-fn tokenize_number(s : BytesView) -> (Number, Int)? {
+fn tokenize_number(s : BytesView) -> (Number, Int32)? {
   let mut s = s
   let start = s
 
@@ -137,7 +139,7 @@ fn tokenize_number(s : BytesView) -> (Number, Int)? {
 
   // handle uncommon case with many digits
   if n_digits <= 19 {
-    return Some(({ exponent, mantissa, negative, many_digits: false }, len))
+    return Some(({ exponent, mantissa, negative, many_digits: false, }, len))
   }
   n_digits -= 19
   let mut many_digits = false
@@ -167,12 +169,12 @@ fn tokenize_number(s : BytesView) -> (Number, Int)? {
     }).to_int64()
     exponent += exp_number
   } // add back the explicit part
-  Some(({ exponent, mantissa, negative, many_digits }, len))
+  Some(({ exponent, mantissa, negative, many_digits, }, len))
 }
 
 ///|
 /// Parse the number from the BytesView, returning the number and the length of the parsed BytesView.
-fn tokenize_inf_nan(s : BytesView) -> (Double, Int)? {
+fn tokenize_inf_nan(s : BytesView) -> (Double, Int32)? {
   let mut s = s
   let mut pos = true
   let mut len = 0

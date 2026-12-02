@@ -1,5 +1,8 @@
 ///|
-fn bytes_of_memory(mem : @fmt.Memory, len : Int) -> Bytes {
+using @pdf {parse, tokenize, tokenize_pdf_hexadecimal_string, tokenize_pdf_name}
+
+///|
+fn bytes_of_memory(mem : @fmt.Memory, len : Int32) -> Bytes {
   Bytes::makei(len, i => mem[i])
 }
 
@@ -1558,7 +1561,7 @@ test "tokenize complex pdf document structure" {
   )
   let tokens = tokenize(input).map(triple => triple.0)
   // Convert to string representation for easier comparison
-  let token_strings = tokens.map(Token::to_string)
+  let token_strings = tokens.map(token => Show::to_string(token))
   debug_inspect(
     token_strings,
     content=(

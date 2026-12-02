@@ -21,8 +21,8 @@
 /// - <https://nigeltao.github.io/blog/2020/eisel-lemire.html>
 priv struct Decimal {
   digits : FixedArray[Byte]
-  mut digits_num : Int
-  mut decimal_point : Int
+  mut digits_num : Int32
+  mut decimal_point : Int32
   mut negative : Bool
   mut truncated : Bool
 }

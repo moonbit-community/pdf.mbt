@@ -20,7 +20,7 @@ pub impl Show for StandardFont with fn to_string(self) {
 
 ///|
 pub impl Show for StandardFont with fn output(self, logger) {
-  logger.write_string(self.to_string())
+  logger.write_string(Show::to_string(self))
 }
 
 ///|

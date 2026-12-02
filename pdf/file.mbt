@@ -17,8 +17,8 @@
 pub impl @fmt.Format for File with fn write(
   value : File,
   buffer : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   try {
     let mut offset = start
     offset += write_pdf_header(value, buffer, offset)
@@ -45,7 +45,7 @@ pub impl @fmt.Format for File with fn write(
 }
 
 ///|
-pub impl @fmt.Format for File with fn count(value : File) -> Int {
+pub impl @fmt.Format for File with fn count(value : File) -> Int32 {
   let mut total = 0
   total += count_pdf_header(value)
   let xref_offsets = []
@@ -64,7 +64,7 @@ pub impl @fmt.Format for File with fn count(value : File) -> Int {
 }
 
 ///|
-fn write_pdf_header(pdf : File, buf : @fmt.Memory, start : Int) -> Int {
+fn write_pdf_header(pdf : File, buf : @fmt.Memory, start : Int32) -> Int32 {
   try {
     let mut offset = start
     offset += @fmt.format_write(
@@ -90,7 +90,7 @@ fn write_pdf_header(pdf : File, buf : @fmt.Memory, start : Int) -> Int {
 }
 
 ///|
-fn count_pdf_header(pdf : File) -> Int {
+fn count_pdf_header(pdf : File) -> Int32 {
   5 + // "%PDF-"
   @fmt.count(pdf.major) +
   1 + // "."
@@ -102,7 +102,12 @@ fn count_pdf_header(pdf : File) -> Int {
 }
 
 ///|
-fn write_pdf_obj(obj : Object, n : Int, buf : @fmt.Memory, start : Int) -> Int {
+fn write_pdf_obj(
+  obj : Object,
+  n : Int32,
+  buf : @fmt.Memory,
+  start : Int32,
+) -> Int32 {
   try {
     let mut offset = start
     offset += @fmt.format_write(b"{} 0 obj\n", [n], buf, offset)
@@ -115,7 +120,7 @@ fn write_pdf_obj(obj : Object, n : Int, buf : @fmt.Memory, start : Int) -> Int {
 }
 
 ///|
-fn count_pdf_obj(obj : Object, n : Int) -> Int {
+fn count_pdf_obj(obj : Object, n : Int32) -> Int32 {
   @fmt.count(n) +
   7 + // " 0 obj\n"
   @fmt.count(obj) +
@@ -138,7 +143,11 @@ fn count_pdf_obj(obj : Object, n : Int) -> Int {
 /// 
 /// 
 /// In this implementation, we use CR LF (`\r\n`)
-fn write_pdf_xref(xref_offset : Int, buf : @fmt.Memory, start : Int) -> Int {
+fn write_pdf_xref(
+  xref_offset : Int32,
+  buf : @fmt.Memory,
+  start : Int32,
+) -> Int32 {
   try! @fmt.format_write(
     b"{} 00000 n\r\n",
     [@fmt.Left(xref_offset, width=10, padding=b'0')],
@@ -148,17 +157,17 @@ fn write_pdf_xref(xref_offset : Int, buf : @fmt.Memory, start : Int) -> Int {
 }
 
 ///|
-fn count_pdf_xref(_xref_offset : Int) -> Int {
+fn count_pdf_xref(_xref_offset : Int32) -> Int32 {
   10 + // 10-digit zero-padded offset
   10 // " 00000 n \r\n"
 }
 
 ///|
 fn write_pdf_xrefs(
-  xref_offsets : Array[Int],
+  xref_offsets : Array[Int32],
   buf : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   try {
     let mut offset = start
     offset += @fmt.write(b"xref\n", buf, offset)
@@ -179,7 +188,7 @@ fn write_pdf_xrefs(
 }
 
 ///|
-fn count_pdf_xrefs(xref_offsets : Array[Int]) -> Int {
+fn count_pdf_xrefs(xref_offsets : Array[Int32]) -> Int32 {
   let mut total = 0
   total += 5 // "xref\n"
   total += 2 // "0 "
@@ -196,8 +205,8 @@ fn count_pdf_xrefs(xref_offsets : Array[Int]) -> Int {
 fn write_pdf_trailer(
   trailer_dict : Object,
   buf : @fmt.Memory,
-  start : Int,
-) -> Int {
+  start : Int32,
+) -> Int32 {
   let mut offset = start
   offset += @fmt.write(b"trailer\n", buf, offset)
   offset += @fmt.write(trailer_dict, buf, offset)
@@ -206,7 +215,7 @@ fn write_pdf_trailer(
 }
 
 ///|
-fn count_pdf_trailer(trailer_dict : Object) -> Int {
+fn count_pdf_trailer(trailer_dict : Object) -> Int32 {
   8 + // "trailer\n"
   @fmt.count(trailer_dict) +
   1 // "\n"

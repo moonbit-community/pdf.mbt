@@ -20,7 +20,7 @@
 
 ///|
 pub(open) trait FromBytesView {
-  fn from(BytesView) -> (Self, Int) raise LexError
+  fn from(BytesView) -> (Self, Int32) raise LexError
 }
 
 ///|
@@ -29,7 +29,7 @@ pub impl FromBytesView for Bool with fn from(str) {
 }
 
 ///|
-pub impl FromBytesView for Int with fn from(str) {
+pub impl FromBytesView for Int32 with fn from(str) {
   tokenize_int(str)
 }
 
@@ -39,7 +39,7 @@ pub impl FromBytesView for Int64 with fn from(str) {
 }
 
 ///|
-pub impl FromBytesView for UInt with fn from(str) {
+pub impl FromBytesView for UInt32 with fn from(str) {
   tokenize_uint(str)
 }
 
@@ -54,28 +54,30 @@ pub impl FromBytesView for Double with fn from(str) {
 }
 
 ///|
-pub fn[A : FromBytesView] tokenize(str : BytesView) -> (A, Int) raise LexError {
+pub fn[A : FromBytesView] tokenize(
+  str : BytesView,
+) -> (A, Int32) raise LexError {
   A::from(str)
 }
 
 ///|
 test "parse" {
-  let (b, b_len) : (Bool, Int) = tokenize(b"true")
+  let (b, b_len) : (Bool, Int32) = tokenize(b"true")
   inspect(b, content="true")
   inspect(b_len, content="4")
-  let (i, i_len) : (Int, Int) = tokenize(b"12345")
+  let (i, i_len) : (Int32, Int32) = tokenize(b"12345")
   inspect(i, content="12345")
   inspect(i_len, content="5")
-  let (i64, i64_len) : (Int64, Int) = tokenize(b"9223372036854775807")
+  let (i64, i64_len) : (Int64, Int32) = tokenize(b"9223372036854775807")
   assert_eq(i64, 9223372036854775807L)
   assert_eq(i64_len, 19)
-  let (ui, ui_len) : (UInt, Int) = tokenize(b"4294967295")
+  let (ui, ui_len) : (UInt32, Int32) = tokenize(b"4294967295")
   inspect(ui, content="4294967295")
   inspect(ui_len, content="10")
-  let (ui64, ui64_len) : (UInt64, Int) = tokenize(b"18446744073709551615")
+  let (ui64, ui64_len) : (UInt64, Int32) = tokenize(b"18446744073709551615")
   assert_eq(ui64, 18446744073709551615UL)
   assert_eq(ui64_len, 20)
-  let (d, d_len) : (Double, Int) = tokenize(b"1234.56789")
+  let (d, d_len) : (Double, Int32) = tokenize(b"1234.56789")
   assert_eq(d, 1234.56789)
   assert_eq(d_len, 10)
 }

@@ -1,4 +1,7 @@
 ///|
+using @pdf {parse_pdf_file}
+
+///|
 /// Test the PDF parser with a simple PDF document
 test "parse simple PDF" {
   // Create a minimal valid PDF content using bytes literal  
