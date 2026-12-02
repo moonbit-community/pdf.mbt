@@ -8,9 +8,9 @@ pub(open) trait HexLowerFormat {
   /// and return the number of bytes written.
   ///
   /// The number of bytes written must not exceed count().
-  fn write(value : Self, buffer : Memory, start : Int) -> Int
+  fn write(value : Self, buffer : Memory, start : Int32) -> Int32
   /// Upper bound on the number of bytes written
-  fn count(value : Self) -> Int
+  fn count(value : Self) -> Int32
 }
 
 ///|
@@ -37,9 +37,9 @@ pub(open) trait HexUpperFormat {
   /// and return the number of bytes written.
   ///
   /// The number of bytes written must not exceed count().
-  fn write(value : Self, buffer : Memory, start : Int) -> Int
+  fn write(value : Self, buffer : Memory, start : Int32) -> Int32
   /// Upper bound on the number of bytes written
-  fn count(value : Self) -> Int
+  fn count(value : Self) -> Int32
 }
 
 ///|

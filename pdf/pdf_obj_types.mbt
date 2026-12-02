@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, ToJson, @json.FromJson)
 pub struct Position {
-  row : Int
-  col : Int
-} derive(Debug, ToJson, @json.FromJson)
+  row : Int32
+  col : Int32
+}
 
 ///|
 pub impl Show for Position with fn output(self, logger) {
@@ -70,5 +71,5 @@ pub impl Show for Token with fn output(self, logger) {
 /// Keep the concise lexer-oriented representation when tokens are inspected
 /// through the current debugging API.
 pub impl @debug.Debug for Token with fn to_repr(self) {
-  @debug.Repr::literal(self.to_string())
+  @debug.Repr::literal(Show::to_string(self))
 }

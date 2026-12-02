@@ -7,16 +7,16 @@ pub fn tokenize(input : BytesView) -> Array[(Token, Position, Position)] {
   let mut row = 0
   let mut col = 0
   let result = []
-  fn push(tok : Token, length : Int) -> Unit {
-    let start = Position::{ row: start_row, col: start_col }
+  fn push(tok : Token, length : Int32) -> Unit {
+    let start = Position::{ row: start_row, col: start_col, }
     col += length
-    let end = Position::{ row, col }
+    let end = Position::{ row, col, }
     result.push((tok, start, end))
     start_row = row
     start_col = col
   }
 
-  fn push_no_token(length : Int) -> Unit {
+  fn push_no_token(length : Int32) -> Unit {
     col += length
     start_row = row
     start_col = col
@@ -230,8 +230,8 @@ pub fn tokenize(input : BytesView) -> Array[(Token, Position, Position)] {
 }
 
 ///|
-pub fn tokenize_pdf_literal_string(input : BytesView) -> (Bytes, Int) {
-  let buffer = Buffer(size_hint=input.length())
+pub fn tokenize_pdf_literal_string(input : BytesView) -> (Bytes, Int32) {
+  let buffer = Buffer(capacity=input.length())
   let mut offset = 0
   for input = input {
     match input {
@@ -370,7 +370,7 @@ pub fn tokenize_pdf_literal_string(input : BytesView) -> (Bytes, Int) {
 /// 2. missing second hex digit is treated as if followed by 0
 pub fn tokenize_pdf_hexadecimal_string(input : BytesView) -> Bytes {
   let output = []
-  let mut pending_digit : Int? = None
+  let mut pending_digit : Int32? = None
   for input = input {
     match input {
       // Skip whitespace characters (space, tab, CR, LF)
@@ -424,8 +424,8 @@ pub fn tokenize_pdf_hexadecimal_string(input : BytesView) -> Bytes {
 /// 
 /// This function excludes the leading `/` character from PDF names
 /// 
-pub fn tokenize_pdf_name(input : BytesView) -> (Bytes, Int) {
-  let buffer = Buffer(size_hint=input.length())
+pub fn tokenize_pdf_name(input : BytesView) -> (Bytes, Int32) {
+  let buffer = Buffer(capacity=input.length())
   let mut offset = 0
   for input = input[offset:] {
     match input {
@@ -514,11 +514,11 @@ pub fn tokenize_pdf_name(input : BytesView) -> (Bytes, Int) {
 }
 
 ///|
-fn hex_byte_to_value(c : Byte) -> Int? {
+fn hex_byte_to_value(c : Byte) -> Int32? {
   match c {
-    b'0'..=b'9' => Some(c.to_int() - b'0'.to_int())
-    b'A'..=b'F' => Some(c.to_int() - b'A'.to_int() + 10)
-    b'a'..=b'f' => Some(c.to_int() - b'a'.to_int() + 10)
+    b'0'..<=b'9' => Some(c.to_int() - b'0'.to_int())
+    b'A'..<=b'F' => Some(c.to_int() - b'A'.to_int() + 10)
+    b'a'..<=b'f' => Some(c.to_int() - b'a'.to_int() + 10)
     _ => None
   }
 }
@@ -553,7 +553,7 @@ fn tokenize_pdf_indirect(input : BytesView) -> INDIRECT {
       }
 
       // Parse digit characters
-      [b'0'..=b'9' as digit, .. rest] => {
+      [b'0'..<=b'9' as digit, .. rest] => {
         parsing_number = true
         current_number = current_number * 10 + (digit.to_int() - b'0'.to_int())
         continue rest
@@ -589,5 +589,5 @@ fn tokenize_pdf_indirect(input : BytesView) -> INDIRECT {
       }
     }
   }
-  { object_num, generation_num }
+  { object_num, generation_num, }
 }

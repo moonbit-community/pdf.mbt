@@ -1,13 +1,13 @@
 ///|
 pub(all) enum Left[T] {
-  Left(T, width~ : Int, padding~ : Byte)
+  Left(T, width~ : Int32, padding~ : Byte)
 }
 
 ///|
 pub impl[T : Format] Format for Left[T] with fn write(
   value : Left[T],
   buffer : Memory,
-  start : Int,
+  start : Int32,
 ) {
   let Left(value, width~, padding~) = value
   let cnt = Format::write(value, buffer, start)
@@ -40,14 +40,14 @@ pub impl[T : Format] Format for Left[T] with fn count(value : Left[T]) {
 
 ///|
 pub(all) enum Center[T] {
-  Center(T, width~ : Int, padding~ : Byte)
+  Center(T, width~ : Int32, padding~ : Byte)
 }
 
 ///|
 pub impl[T : Format] Format for Center[T] with fn write(
   value : Center[T],
   buffer : Memory,
-  start : Int,
+  start : Int32,
 ) {
   let Center(value, width~, padding~) = value
   let cnt = Format::write(value, buffer, start)
@@ -88,14 +88,14 @@ pub impl[T : Format] Format for Center[T] with fn count(value : Center[T]) {
 
 ///|
 pub(all) enum Right[T] {
-  Right(T, width~ : Int, padding~ : Byte)
+  Right(T, width~ : Int32, padding~ : Byte)
 }
 
 ///|
 pub impl[T : Format] Format for Right[T] with fn write(
   value : Right[T],
   buffer : Memory,
-  start : Int,
+  start : Int32,
 ) {
   let Right(value, width~, padding~) = value
   let cnt = Format::write(value, buffer, start)

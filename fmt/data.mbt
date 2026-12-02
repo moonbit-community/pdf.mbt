@@ -6,7 +6,7 @@ pub impl Format for UInt16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for UInt16 with fn count(_) -> Int {
+pub impl Format for UInt16 with fn count(_) -> Int32 {
   UInt16_Digits10
 }
 
@@ -21,7 +21,7 @@ pub impl LittleEndianFormat for UInt16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl LittleEndianFormat for UInt16 with fn count(_) -> Int {
+pub impl LittleEndianFormat for UInt16 with fn count(_) -> Int32 {
   2
 }
 
@@ -36,7 +36,7 @@ pub impl BigEndianFormat for UInt16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl BigEndianFormat for UInt16 with fn count(_) -> Int {
+pub impl BigEndianFormat for UInt16 with fn count(_) -> Int32 {
   2
 }
 
@@ -48,7 +48,7 @@ pub impl HexLowerFormat for UInt16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexLowerFormat for UInt16 with fn count(_) -> Int {
+pub impl HexLowerFormat for UInt16 with fn count(_) -> Int32 {
   4
 }
 
@@ -60,12 +60,12 @@ pub impl HexUpperFormat for UInt16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexUpperFormat for UInt16 with fn count(_) -> Int {
+pub impl HexUpperFormat for UInt16 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-fn reverse(xs : Memory, start : Int, end : Int) -> Unit {
+fn reverse(xs : Memory, start : Int32, end : Int32) -> Unit {
   let mut i = start
   let mut j = end - 1
   while i < j {
@@ -78,7 +78,7 @@ fn reverse(xs : Memory, start : Int, end : Int) -> Unit {
 }
 
 ///|
-pub impl Format for UInt with fn write(value, buffer, start) {
+pub impl Format for UInt32 with fn write(value, buffer, start) {
   if value == 0 {
     buffer[start + 0] = b'0'
     return 1
@@ -87,7 +87,7 @@ pub impl Format for UInt with fn write(value, buffer, start) {
   let mut offset = start
   while value > 0 {
     let rem = value % 10
-    buffer[offset] = UInt::to_byte(rem + b'0'.to_uint())
+    buffer[offset] = UInt32::to_byte(rem + b'0'.to_uint())
     value /= 10
     offset += 1
   }
@@ -97,12 +97,12 @@ pub impl Format for UInt with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for UInt with fn count(_) -> Int {
+pub impl Format for UInt32 with fn count(_) -> Int32 {
   UInt_Digits10
 }
 
 ///|
-pub impl LittleEndianFormat for UInt with fn write(value, buffer, start) {
+pub impl LittleEndianFormat for UInt32 with fn write(value, buffer, start) {
   let b0 = (value & 0xFF).to_byte()
   let b1 = ((value >> 8) & 0xFF).to_byte()
   let b2 = ((value >> 16) & 0xFF).to_byte()
@@ -116,12 +116,12 @@ pub impl LittleEndianFormat for UInt with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl LittleEndianFormat for UInt with fn count(_) -> Int {
+pub impl LittleEndianFormat for UInt32 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-pub impl BigEndianFormat for UInt with fn write(value, buffer, start) {
+pub impl BigEndianFormat for UInt32 with fn write(value, buffer, start) {
   let b0 = ((value >> 24) & 0xFF).to_byte()
   let b1 = ((value >> 16) & 0xFF).to_byte()
   let b2 = ((value >> 8) & 0xFF).to_byte()
@@ -135,12 +135,12 @@ pub impl BigEndianFormat for UInt with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl BigEndianFormat for UInt with fn count(_) -> Int {
+pub impl BigEndianFormat for UInt32 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-pub impl HexLowerFormat for UInt with fn write(value, buffer, start) {
+pub impl HexLowerFormat for UInt32 with fn write(value, buffer, start) {
   if value == 0 {
     buffer[start + 0] = b'0'
     return 1
@@ -159,12 +159,12 @@ pub impl HexLowerFormat for UInt with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexLowerFormat for UInt with fn count(_) -> Int {
+pub impl HexLowerFormat for UInt32 with fn count(_) -> Int32 {
   8
 }
 
 ///|
-pub impl HexUpperFormat for UInt with fn write(value, buffer, start) {
+pub impl HexUpperFormat for UInt32 with fn write(value, buffer, start) {
   if value == 0 {
     buffer[start + 0] = b'0'
     return 1
@@ -183,7 +183,7 @@ pub impl HexUpperFormat for UInt with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexUpperFormat for UInt with fn count(_) -> Int {
+pub impl HexUpperFormat for UInt32 with fn count(_) -> Int32 {
   8
 }
 
@@ -195,7 +195,7 @@ pub impl Format for Int16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for Int16 with fn count(_) -> Int {
+pub impl Format for Int16 with fn count(_) -> Int32 {
   Int16_Digits10
 }
 
@@ -210,7 +210,7 @@ pub impl LittleEndianFormat for Int16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl LittleEndianFormat for Int16 with fn count(_) -> Int {
+pub impl LittleEndianFormat for Int16 with fn count(_) -> Int32 {
   2
 }
 
@@ -225,7 +225,7 @@ pub impl BigEndianFormat for Int16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl BigEndianFormat for Int16 with fn count(_) -> Int {
+pub impl BigEndianFormat for Int16 with fn count(_) -> Int32 {
   2
 }
 
@@ -237,7 +237,7 @@ pub impl HexLowerFormat for Int16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexLowerFormat for Int16 with fn count(_) -> Int {
+pub impl HexLowerFormat for Int16 with fn count(_) -> Int32 {
   4
 }
 
@@ -249,12 +249,12 @@ pub impl HexUpperFormat for Int16 with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl HexUpperFormat for Int16 with fn count(_) -> Int {
+pub impl HexUpperFormat for Int16 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-pub impl Format for Int with fn write(value, buffer, start) {
+pub impl Format for Int32 with fn write(value, buffer, start) {
   if value >= 0 {
     let value = value.reinterpret_as_uint()
     Format::write(value, buffer, start)
@@ -267,51 +267,51 @@ pub impl Format for Int with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for Int with fn count(_) -> Int {
+pub impl Format for Int32 with fn count(_) -> Int32 {
   Int_Digits10
 }
 
 ///|
-pub impl LittleEndianFormat for Int with fn write(value, buffer, start) {
+pub impl LittleEndianFormat for Int32 with fn write(value, buffer, start) {
   LittleEndianFormat::write(value.reinterpret_as_uint(), buffer, start)
 }
 
 ///|
 /// supremum
-pub impl LittleEndianFormat for Int with fn count(_) -> Int {
+pub impl LittleEndianFormat for Int32 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-pub impl BigEndianFormat for Int with fn write(value, buffer, start) {
+pub impl BigEndianFormat for Int32 with fn write(value, buffer, start) {
   BigEndianFormat::write(value.reinterpret_as_uint(), buffer, start)
 }
 
 ///|
 /// supremum
-pub impl BigEndianFormat for Int with fn count(_) -> Int {
+pub impl BigEndianFormat for Int32 with fn count(_) -> Int32 {
   4
 }
 
 ///|
-pub impl HexLowerFormat for Int with fn write(value, buffer, start) {
+pub impl HexLowerFormat for Int32 with fn write(value, buffer, start) {
   HexLowerFormat::write(value.reinterpret_as_uint(), buffer, start)
 }
 
 ///|
 /// supremum
-pub impl HexLowerFormat for Int with fn count(_) -> Int {
+pub impl HexLowerFormat for Int32 with fn count(_) -> Int32 {
   8
 }
 
 ///|
-pub impl HexUpperFormat for Int with fn write(value, buffer, start) {
+pub impl HexUpperFormat for Int32 with fn write(value, buffer, start) {
   HexUpperFormat::write(value.reinterpret_as_uint(), buffer, start)
 }
 
 ///|
 /// supremum
-pub impl HexUpperFormat for Int with fn count(_) -> Int {
+pub impl HexUpperFormat for Int32 with fn count(_) -> Int32 {
   8
 }
 
@@ -333,7 +333,7 @@ pub impl Format for Double with fn write(value, buffer, start) {
 
 ///|
 /// upper bound
-pub impl Format for Double with fn count(_) -> Int {
+pub impl Format for Double with fn count(_) -> Int32 {
   /// https://en.cppreference.com/w/cpp/types/numeric_limits/max_digits10.html
   25
 }
@@ -348,7 +348,7 @@ pub impl Format for Bytes with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for Bytes with fn count(self) -> Int {
+pub impl Format for Bytes with fn count(self) -> Int32 {
   self.length()
 }
 
@@ -362,7 +362,7 @@ pub impl Format for BytesView with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for BytesView with fn count(self) -> Int {
+pub impl Format for BytesView with fn count(self) -> Int32 {
   self.length()
 }
 
@@ -374,7 +374,7 @@ pub impl Format for Byte with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl Format for Byte with fn count(_) -> Int {
+pub impl Format for Byte with fn count(_) -> Int32 {
   1
 }
 
@@ -393,7 +393,7 @@ pub impl[A : Format] Format for Iter[A] with fn write(value, buffer, start) {
 
 ///|
 /// supremum
-pub impl[A : Format] Format for Iter[A] with fn count(self) -> Int {
+pub impl[A : Format] Format for Iter[A] with fn count(self) -> Int32 {
   // init = 1 for '['
   // +1 for each ','
   // overwrite last ',' with ']'
@@ -424,7 +424,7 @@ pub impl[A : Format, B : Format] Format for Iter2[A, B] with fn write(
 
 ///|
 /// supremum
-pub impl[A : Format, B : Format] Format for Iter2[A, B] with fn count(self) -> Int {
+pub impl[A : Format, B : Format] Format for Iter2[A, B] with fn count(self) -> Int32 {
   let mut supremum = 1 // for '['
   for x, y in self {
     // 4 for '(', ',', ')', ','
@@ -450,7 +450,7 @@ pub impl[A : Format, B : Format] Format for (A, B) with fn write(
 }
 
 ///|
-pub impl[A : Format, B : Format] Format for (A, B) with fn count(self) -> Int {
+pub impl[A : Format, B : Format] Format for (A, B) with fn count(self) -> Int32 {
   // 3 for '(', ',', ')'
   3 + self.0.count() + self.1.count()
 }

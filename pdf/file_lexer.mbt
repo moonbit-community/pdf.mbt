@@ -1,20 +1,22 @@
 ///|
+#derive(Debug)
 suberror LexError {
   LexError(String)
-} derive(Debug)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct LexResult[T] {
   value : T
-  start_bytes_offset : Int
-  end_bytes_offset : Int
+  start_bytes_offset : Int32
+  end_bytes_offset : Int32
   rest : BytesView
-} derive(Debug)
+}
 
 ///|
 pub fn tokenize_header(
   input : BytesView,
-  start_bytes_offset~ : Int,
+  start_bytes_offset~ : Int32,
 ) -> LexResult[LexHeader] raise LexError {
   guard input.has_prefix(b"%PDF-") else { raise LexError("invalid PDF header") }
   let major_start = b"%PDF-".length()
@@ -34,7 +36,7 @@ pub fn tokenize_header(
   let (major, _) = try! @lexer_bytes.tokenize_int(input[major_start:major_end])
   let (minor, _) = try! @lexer_bytes.tokenize_int(input[minor_start:minor_end])
   {
-    value: { major, minor },
+    value: { major, minor, },
     start_bytes_offset,
     end_bytes_offset: start_bytes_offset + end,
     rest: input[end:],
@@ -45,7 +47,7 @@ pub fn tokenize_header(
 const EndObj = b"endobj"
 
 ///|
-fn skip_space(input : BytesView) -> Int {
+fn skip_space(input : BytesView) -> Int32 {
   for end = 0; end < input.length(); end = end + 1 {
     match input[end] {
       b' ' | b'\r' | b'\n' => ()
@@ -58,7 +60,7 @@ fn skip_space(input : BytesView) -> Int {
 ///|
 pub fn tokenize_body(
   input : BytesView,
-  start_bytes_offset~ : Int,
+  start_bytes_offset~ : Int32,
 ) -> LexResult[LexBody] {
   let mut offset = start_bytes_offset
   let mut rest = input
@@ -132,7 +134,7 @@ pub fn tokenize_body(
 /// This not equals to end-of-line marker in PDF spec.
 pub fn tokenize_xref_entry(
   input : BytesView,
-  start_bytes_offset~ : Int,
+  start_bytes_offset~ : Int32,
 ) -> LexResult[LexXRefEntry] raise LexError {
   let offset_end = scan_ascii_digits(input, 0)
   guard offset_end > 0 &&
@@ -172,7 +174,7 @@ pub fn tokenize_xref_entry(
     input[generation_start:generation_end],
   )
   {
-    value: { bytes_offset, generation_num, state },
+    value: { bytes_offset, generation_num, state, },
     start_bytes_offset,
     end_bytes_offset: start_bytes_offset + end,
     rest: input[end:],
@@ -182,7 +184,7 @@ pub fn tokenize_xref_entry(
 ///|
 pub fn tokenize_xref_table(
   input : BytesView,
-  start_bytes_offset : Int,
+  start_bytes_offset : Int32,
 ) -> LexResult[LexXRefTable] raise LexError {
   guard input.has_prefix(b"xref") &&
     pdf_eol_length(input[b"xref".length():]) is Some(first_eol_length) else {
@@ -237,7 +239,7 @@ pub fn tokenize_xref_table(
     current_offset = entry_result.end_bytes_offset
   }
   {
-    value: { entries, start_num },
+    value: { entries, start_num, },
     start_bytes_offset,
     end_bytes_offset: current_offset,
     rest: current_rest,
@@ -247,7 +249,7 @@ pub fn tokenize_xref_table(
 ///|
 pub fn tokenize_trailer(
   input : BytesView,
-  start_bytes_offset : Int,
+  start_bytes_offset : Int32,
 ) -> LexResult[BytesView] raise LexError {
   guard input.has_prefix(b"trailer") &&
     pdf_eol_length(input[b"trailer".length():]) is Some(header_eol_length) else {
@@ -311,8 +313,8 @@ pub fn tokenize_trailer(
 ///|
 pub fn tokenize_startxref(
   input : BytesView,
-  start_bytes_offset : Int,
-) -> LexResult[Int] raise LexError {
+  start_bytes_offset : Int32,
+) -> LexResult[Int32] raise LexError {
   guard input.has_prefix(b"startxref") &&
     pdf_eol_length(input[b"startxref".length():]) is Some(first_eol_length) else {
     raise LexError("Invalid startxref format")
@@ -341,7 +343,7 @@ pub fn tokenize_startxref(
 
 ///|
 /// return advance offset
-pub fn skip_comment(input : BytesView) -> Int {
+pub fn skip_comment(input : BytesView) -> Int32 {
   guard input is [b'%', .. rest_after_percent] else { return 0 }
   let max_comment_length = 1024
   let mut comment_content_end = 0

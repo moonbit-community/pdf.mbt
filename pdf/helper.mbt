@@ -6,7 +6,7 @@
 /// This function is intended to be used in debugging, logging, etc.
 ///
 pub fn ascii_string_of_bytesview(non_escape : BytesView) -> String {
-  let buffer = StringBuilder::new(size_hint=non_escape.length() * 2)
+  let buffer = StringBuilder(capacity=non_escape.length() * 2)
   for b in non_escape {
     // if b is non printable, please escape it
     match b {
@@ -31,8 +31,8 @@ pub fn ascii_string_of_bytesview(non_escape : BytesView) -> String {
 }
 
 ///|
-pub fn string_of_memory(mem : @fmt.Memory, len : Int) -> String {
-  let buf = StringBuilder::new(size_hint=len)
+pub fn string_of_memory(mem : @fmt.Memory, len : Int32) -> String {
+  let buf = StringBuilder(capacity=len)
   for i in 0..<len {
     buf.write_char(mem[i].to_char())
   }
@@ -40,7 +40,7 @@ pub fn string_of_memory(mem : @fmt.Memory, len : Int) -> String {
 }
 
 ///|
-pub fn bytes_of_memory(mem : @fmt.Memory, len : Int) -> Bytes {
+pub fn bytes_of_memory(mem : @fmt.Memory, len : Int32) -> Bytes {
   Bytes::makei(len, i => mem[i])
 }
 
@@ -152,10 +152,10 @@ pub fn define_xobject(xobjs~ : Array[(Bytes, Object)]) -> (Bytes, Object) {
 ///|
 pub fn define_jpeg_image(
   image~ : Bytes,
-  width~ : Int,
-  height~ : Int,
-  bpc~ : Int,
-  icc~ : Int,
+  width~ : Int32,
+  height~ : Int32,
+  bpc~ : Int32,
+  icc~ : Int32,
 ) -> Object {
   let obj = Dictionary([
     (b"/Type", Name(b"/XObject")),

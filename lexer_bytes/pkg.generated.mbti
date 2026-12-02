@@ -14,19 +14,19 @@ pub fn[T] syntax_err() -> T raise LexError
 
 pub let syntax_err_str : String
 
-pub fn[A : FromBytesView] tokenize(BytesView) -> (A, Int) raise LexError
+pub fn[A : FromBytesView] tokenize(BytesView) -> (A, Int32) raise LexError
 
-pub fn tokenize_bool(BytesView) -> (Bool, Int) raise LexError
+pub fn tokenize_bool(BytesView) -> (Bool, Int32) raise LexError
 
-pub fn tokenize_double(BytesView) -> (Double, Int) raise LexError
+pub fn tokenize_double(BytesView) -> (Double, Int32) raise LexError
 
-pub fn tokenize_int(BytesView, base? : Int) -> (Int, Int) raise LexError
+pub fn tokenize_int(BytesView, base? : Int32) -> (Int32, Int32) raise LexError
 
-pub fn tokenize_int64(BytesView, base? : Int) -> (Int64, Int) raise LexError
+pub fn tokenize_int64(BytesView, base? : Int32) -> (Int64, Int32) raise LexError
 
-pub fn tokenize_uint(BytesView, base? : Int) -> (UInt, Int) raise LexError
+pub fn tokenize_uint(BytesView, base? : Int32) -> (UInt32, Int32) raise LexError
 
-pub fn tokenize_uint64(BytesView, base? : Int) -> (UInt64, Int) raise LexError
+pub fn tokenize_uint64(BytesView, base? : Int32) -> (UInt64, Int32) raise LexError
 
 // Errors
 pub(all) suberror LexError {
@@ -40,11 +40,11 @@ pub impl Show for LexError
 
 // Traits
 pub(open) trait FromBytesView {
-  fn from(BytesView) -> (Self, Int) raise LexError
+  fn from(BytesView) -> (Self, Int32) raise LexError
 }
 pub impl FromBytesView for Bool
-pub impl FromBytesView for Int
+pub impl FromBytesView for Int32
 pub impl FromBytesView for Int64
-pub impl FromBytesView for UInt
+pub impl FromBytesView for UInt32
 pub impl FromBytesView for UInt64
 pub impl FromBytesView for Double

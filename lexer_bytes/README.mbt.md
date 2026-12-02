@@ -230,19 +230,19 @@ Generic parsing function that works with any type implementing `FromBytesView`:
 ///|
 test "generic parse examples" {
   // Parse integers
-  let (int_val, _) : (Int, Int) = @lexer_bytes.tokenize(b"42")
+  let (int_val, _) : (Int32, Int32) = @lexer_bytes.tokenize(b"42")
   @json.inspect(int_val, content=42)
 
   // Parse doubles
-  let (double_val, _) : (Double, Int) = @lexer_bytes.tokenize(b"3.14")
+  let (double_val, _) : (Double, Int32) = @lexer_bytes.tokenize(b"3.14")
   @json.inspect(double_val, content=3.14)
 
   // Parse booleans  
-  let (bool_val, _) : (Bool, Int) = @lexer_bytes.tokenize(b"true")
+  let (bool_val, _) : (Bool, Int32) = @lexer_bytes.tokenize(b"true")
   @json.inspect(bool_val, content=true)
 
   // Parse unsigned integers
-  let (uint_val, _) : (UInt, Int) = @lexer_bytes.tokenize(b"123")
+  let (uint_val, _) : (UInt32, Int32) = @lexer_bytes.tokenize(b"123")
   inspect(uint_val, content="123")
 }
 ```
@@ -262,11 +262,11 @@ The `FromBytesView` trait enables types to be parsed from `BytesView`. Built-in 
 ///|
 test "trait usage examples" {
   // Using trait methods directly
-  let (int_val, _) : (Int, Int) = @lexer_bytes.FromBytesView::from(b"100")
+  let (int_val, _) : (Int32, Int32) = @lexer_bytes.FromBytesView::from(b"100")
   @json.inspect(int_val, content=100)
-  let (bool_val, _) : (Bool, Int) = @lexer_bytes.FromBytesView::from(b"false")
+  let (bool_val, _) : (Bool, Int32) = @lexer_bytes.FromBytesView::from(b"false")
   @json.inspect(bool_val, content=false)
-  let (double_val, _) : (Double, Int) = @lexer_bytes.FromBytesView::from(
+  let (double_val, _) : (Double, Int32) = @lexer_bytes.FromBytesView::from(
     b"2.718",
   )
   @json.inspect(double_val, content=2.718)

@@ -133,7 +133,7 @@ pub fn Canvas::set_horizontal_scaling(self : Canvas, scale : Double) -> Unit {
 /// 
 /// Equivalent to PDF operator: `Tr`
 /// Sets how text should be rendered (fill, stroke, etc.)
-pub fn Canvas::set_text_rendering_mode(self : Canvas, mode : Int) -> Unit {
+pub fn Canvas::set_text_rendering_mode(self : Canvas, mode : Int32) -> Unit {
   self.0.push(Op_Tr(mode))
 }
 

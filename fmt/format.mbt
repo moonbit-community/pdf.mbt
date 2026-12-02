@@ -6,14 +6,14 @@ pub(open) trait Format {
   ///
   /// The number of bytes written must not exceed count().
   #as_free_fn
-  fn write(value : Self, buffer : Memory, start : Int) -> Int
+  fn write(value : Self, buffer : Memory, start : Int32) -> Int32
   /// Upper bound on the number of bytes written
   #as_free_fn
-  fn count(value : Self) -> Int
+  fn count(value : Self) -> Int32
 }
 
 ///|
-fn find_first_placeholder(format : Bytes) -> Int? {
+fn find_first_placeholder(format : Bytes) -> Int32? {
   for index = 0, cs = format[:] {
     match cs {
       [] => break None
@@ -24,7 +24,7 @@ fn find_first_placeholder(format : Bytes) -> Int? {
 }
 
 ///|
-fn split_format(format : BytesView) -> (Array[BytesView], Int) {
+fn split_format(format : BytesView) -> (Array[BytesView], Int32) {
   let mut count = 1
   let snippets = []
   let mut start = 0
@@ -56,8 +56,8 @@ pub fn format_write(
   format : Bytes,
   data : Array[&Format],
   buffer : Memory,
-  start : Int,
-) -> Int raise {
+  start : Int32,
+) -> Int32 raise {
   match find_first_placeholder(format) {
     None => {
       guard format.length() <= buffer.length() else { fail("out of bound") }
@@ -96,7 +96,7 @@ pub fn format_write(
 /// Use this function to determine buffer size before calling `format_write` with 
 /// the same arguments. The actual bytes written by `format_write` will never 
 /// exceed this count.
-pub fn format_count(format : Bytes, data : Array[&Format]) -> Int raise {
+pub fn format_count(format : Bytes, data : Array[&Format]) -> Int32 raise {
   match find_first_placeholder(format) {
     None => {
       guard data.length() == 0 else {
@@ -119,6 +119,7 @@ pub fn format_count(format : Bytes, data : Array[&Format]) -> Int raise {
 }
 
 ///|
+#derive(@debug.Debug)
 priv suberror DebugError {
   DebugError(String)
-} derive(@debug.Debug)
+}

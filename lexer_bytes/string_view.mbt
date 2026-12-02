@@ -15,7 +15,7 @@
 ///|
 /// Step over `step` non-underscore characters.
 /// Return None if there are not enough characters.
-fn BytesView::step(self : Self, step : Int) -> Self? {
+fn BytesView::step(self : Self, step : Int32) -> Self? {
   let mut step = step
   let mut str = self
   while str is [ch, .. rest] && step > 0 {
@@ -37,13 +37,13 @@ fn BytesView::step(self : Self, step : Int) -> Self? {
 fn[T] BytesView::fold_digits(
   self : Self,
   init : T,
-  f : (Int, T) -> T,
-) -> (Self, T, Int) {
+  f : (Int32, T) -> T,
+) -> (Self, T, Int32) {
   let mut ret = init
   let mut len = 0
   let mut str = self
   while str is [ch, .. rest] {
-    if ch is (b'0'..=b'9') {
+    if ch is (b'0'..<=b'9') {
       len += 1
       ret = f(ch.to_int() - '0', ret)
     } else if ch != b'_' {

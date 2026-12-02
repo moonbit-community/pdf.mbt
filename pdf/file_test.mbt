@@ -1,4 +1,16 @@
 ///|
+using @pdf {
+  define_font_item,
+  define_fonts,
+  define_icc,
+  define_jpeg_image,
+  define_page,
+  define_pages,
+  define_xobject,
+  make_pdf,
+}
+
+///|
 test "test write to file" {
   let buffer = @fmt.Memory::make(4096, Byte::default())
   let buf = buffer
@@ -7,7 +19,7 @@ test "test write to file" {
   let pages = define_pages(pages=[Indirect(4)])
   let offset = @fmt.write(pages, buf, 0)
   inspect(
-    string_of_memory(buffer, offset),
+    @pdf.string_of_memory(buffer, offset),
     content=(
       #|<<
       #|  /Type /Pages  
@@ -16,7 +28,7 @@ test "test write to file" {
       #|>>
     ),
   )
-  let tm : @pdf.TransformMatrix = { a: 1, b: 0, c: 0, d: 1, e: 50, f: 770 }
+  let tm : @pdf.TransformMatrix = { a: 1, b: 0, c: 0, d: 1, e: 50, f: 770, }
   let op1 = @pdf.Op_cm(tm)
   let op2 = @pdf.Op_BT
   let op3 = @pdf.Op_Tf(b"/F0", 36)
@@ -29,7 +41,7 @@ test "test write to file" {
   let stm = @pdf.Object::Stream(Dictionary([(b"/Length", Integer(len))]), bytes)
   let offset = @fmt.write(stm, buf, 0)
   inspect(
-    string_of_memory(buffer, offset),
+    @pdf.string_of_memory(buffer, offset),
     content=(
       #|<<
       #|  /Length 53
@@ -45,7 +57,7 @@ test "test write to file" {
 test {
   let buffer = @fmt.Memory::make(4096, Byte::default())
   let offset = @fmt.format_write(b" ET", [], buffer, 0)
-  inspect(string_of_memory(buffer, offset), content=" ET")
+  inspect(@pdf.string_of_memory(buffer, offset), content=" ET")
 }
 
 ///|
@@ -90,26 +102,28 @@ fn define_catalog(pages~ : @pdf.Object, outlines~ : @pdf.Object) -> @pdf.Object 
 }
 
 ///|
+#derive(Debug, ToJson)
 struct Tree {
   title : String
   children : Array[Tree]
-} derive(Debug, ToJson)
+}
 
 ///|
+#derive(Debug, ToJson)
 struct TreeWithIndex {
   title : String
-  index : Int
+  index : Int32
   children : Array[TreeWithIndex]
-} derive(Debug, ToJson)
+}
 
 ///|
-fn TreeWithIndex::from(tree : Tree, start_index : Int) -> TreeWithIndex {
+fn TreeWithIndex::from(tree : Tree, start_index : Int32) -> TreeWithIndex {
   let mut index = start_index - 1
   // depth first search
   // pre-order traversal
   fn dfs(root : Tree) -> TreeWithIndex {
     index = index + 1
-    { title: root.title, index, children: root.children.map(dfs) }
+    { title: root.title, index, children: root.children.map(dfs), }
   }
 
   dfs(tree)
@@ -118,12 +132,12 @@ fn TreeWithIndex::from(tree : Tree, start_index : Int) -> TreeWithIndex {
 ///|
 fn TreeWithIndex::to_outline_item(
   self : TreeWithIndex,
-  parent : Int,
-) -> Array[(Int, @pdf.Object)] {
+  parent : Int32,
+) -> Array[(Int32, @pdf.Object)] {
   let items = []
   fn dfs(
     root : TreeWithIndex,
-    parent : Int,
+    parent : Int32,
     prev : @pdf.Object,
     next : @pdf.Object,
   ) -> Unit {
@@ -178,10 +192,10 @@ test {
   let tree = Tree::{
     title: "chapter 1",
     children: [
-      { title: "section 1.1", children: [] },
+      { title: "section 1.1", children: [], },
       {
         title: "section 1.2",
-        children: [{ title: "subsection 1.2.1", children: [] }],
+        children: [{ title: "subsection 1.2.1", children: [], }],
       },
     ],
   }
@@ -255,7 +269,7 @@ test {
 test (t : @test.Test) {
   let buffer = @fmt.Memory::make(4096, Byte::default())
   let buf = buffer
-  let tm : @pdf.TransformMatrix = { a: 1, b: 0, c: 0, d: 1, e: 50, f: 770 }
+  let tm : @pdf.TransformMatrix = { a: 1, b: 0, c: 0, d: 1, e: 50, f: 770, }
   let op1 = @pdf.Op_cm(tm)
   let op2 = @pdf.Op_BT
   let op3 = @pdf.Op_Tf(b"/F0", 36)
@@ -264,7 +278,7 @@ test (t : @test.Test) {
   let content : @pdf.ContentStream = [op1, op2, op3, op4, op5]
   let offset = @fmt.write(content, buf, 0)
   inspect(
-    string_of_memory(buf, offset),
+    @pdf.string_of_memory(buf, offset),
     content=" 1 0 0 1 50 770 cm BT /F0 36 Tf (Hello, World!) Tj ET",
   )
   let bytes = bytes_of_memory(buf, offset)
@@ -293,10 +307,10 @@ test (t : @test.Test) {
   let tree = Tree::{
     title: "chapter 1",
     children: [
-      { title: "section 1.1", children: [] },
+      { title: "section 1.1", children: [], },
       {
         title: "section 1.2",
-        children: [{ title: "subsection 1.2.1", children: [] }],
+        children: [{ title: "subsection 1.2.1", children: [], }],
       },
     ],
   }

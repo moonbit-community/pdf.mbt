@@ -41,21 +41,21 @@ pub fn Doc::to_flatheadings(self : Doc) -> Array[FlatHeading] {
           h1 += 1
           h2 = 0
           h3 = 0
-          result.push(FlatHeading::{ num: [h1], text })
+          result.push(FlatHeading::{ num: [h1], text, })
         }
         2 => {
           h2 += 1
           h3 = 0
-          result.push({ num: [h1, h2], text })
+          result.push({ num: [h1, h2], text, })
         }
         3 => {
           h3 += 1
-          result.push({ num: [h1, h2, h3], text })
+          result.push({ num: [h1, h2, h3], text, })
         }
         _ => {
           // For levels > 3, treat them as level 3 headings
           h3 += 1
-          result.push({ num: [h1, h2, h3], text })
+          result.push({ num: [h1, h2, h3], text, })
         }
       }
     }
@@ -183,7 +183,7 @@ fn Block::render_to_canvas(block : Block, canvas : Canvas) -> Unit {
 
 ///|
 /// Helper function to calculate block height considering indentation context
-fn calculate_block_height(block : Block, indent_level : Int) -> Double {
+fn calculate_block_height(block : Block, indent_level : Int32) -> Double {
   match block {
     Heading(level~, ..) => {
       let font_size = match level {
@@ -254,7 +254,7 @@ fn calculate_block_height(block : Block, indent_level : Int) -> Double {
 fn Doc::split(
   self : Doc,
   max_height~ : Double,
-  indent_level? : Int = 0,
+  indent_level~ : Int32 = 0,
 ) -> Array[Doc] {
   let result = []
   let mut current_height = 0.0
@@ -291,8 +291,8 @@ fn Doc::split(
 ///|
 fn split_bytes(
   input : Bytes,
-  init_cols~ : Int,
-  max_cols~ : Int,
+  init_cols~ : Int32,
+  max_cols~ : Int32,
 ) -> Array[Bytes] {
   let mut cur_cols = init_cols
   let result = []

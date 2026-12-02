@@ -337,10 +337,7 @@ test "file integration pattern" {
   // Verify output is generated
   inspect(pdf_bytes.length() > 100, content="true") // PDF header + content
   // Check PDF signature bytes (%PDF)
-  inspect(pdf_bytes[0], content="b'\\x25'") // '%'
-  inspect(pdf_bytes[1], content="b'\\x50'") // 'P'
-  inspect(pdf_bytes[2], content="b'\\x44'") // 'D'
-  inspect(pdf_bytes[3], content="b'\\x46'") // 'F'
+  assert_true(pdf_bytes.has_prefix(b"%PDF"))
 }
 ```
 

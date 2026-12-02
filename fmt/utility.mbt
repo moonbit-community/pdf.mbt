@@ -2,10 +2,10 @@
 /// private utility functions for memory manipulation
 fn memory_copy_backward(
   dst~ : Memory,
-  dst_start~ : Int,
+  dst_start~ : Int32,
   src~ : Memory,
-  src_start~ : Int,
-  len~ : Int,
+  src_start~ : Int32,
+  len~ : Int32,
 ) -> Unit {
   for dst_ofs = dst_start + len - 1, src_ofs = src_start + len - 1
       dst_ofs >= dst_start
@@ -17,8 +17,8 @@ fn memory_copy_backward(
 ///|
 fn memory_fill(
   memory~ : Memory,
-  start~ : Int,
-  len~ : Int,
+  start~ : Int32,
+  len~ : Int32,
   value~ : Byte,
 ) -> Unit {
   for ofs = start; ofs < start + len; ofs = ofs + 1 {

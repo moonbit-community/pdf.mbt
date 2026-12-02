@@ -14,7 +14,7 @@ pub(all) enum Token {
   NULL
   TRUE
   FALSE
-  INTEGER(Int)
+  INTEGER(Int32)
   REAL(Double)
   STRING(Bytes)
   NAME(Bytes)
@@ -51,6 +51,7 @@ pub fn Token::kind(self : Token) -> TokenKind {
 }
 
 ///|
+#derive(Eq)
 pub(all) enum TokenKind {
   TK_LEFT_PARENTHESIS
   TK_RIGHT_PARENTHESIS
@@ -73,7 +74,7 @@ pub(all) enum TokenKind {
   TK_INDIRECT
   TK_STREAM_BYTES
   TK_EOF
-} derive(Eq)
+}
 
 ///|
 pub impl Show for TokenKind with fn output(self, logger) {

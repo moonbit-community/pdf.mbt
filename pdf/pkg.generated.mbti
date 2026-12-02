@@ -10,7 +10,7 @@ import {
 // Values
 pub fn ascii_string_of_bytesview(BytesView) -> String
 
-pub fn bytes_of_memory(@fmt.Memory, Int) -> Bytes
+pub fn bytes_of_memory(@fmt.Memory, Int32) -> Bytes
 
 pub fn define_catalog(pages~ : Object) -> Object
 
@@ -20,7 +20,7 @@ pub fn define_fonts(fonts~ : Array[(Bytes, Object)]) -> (Bytes, Object)
 
 pub fn define_icc(icc~ : Bytes) -> Object
 
-pub fn define_jpeg_image(image~ : Bytes, width~ : Int, height~ : Int, bpc~ : Int, icc~ : Int) -> Object
+pub fn define_jpeg_image(image~ : Bytes, width~ : Int32, height~ : Int32, bpc~ : Int32, icc~ : Int32) -> Object
 
 pub fn define_page(contents~ : Object, parent~ : Object, resources~ : Array[(Bytes, Object)]) -> Object
 
@@ -34,34 +34,35 @@ pub fn parse(Array[(Token, Position, Position)], initial_pos? : Position) -> Obj
 
 pub fn parse_pdf_file(BytesView) -> File raise
 
-pub fn skip_comment(BytesView) -> Int
+pub fn skip_comment(BytesView) -> Int32
 
-pub fn string_of_memory(@fmt.Memory, Int) -> String
+pub fn string_of_memory(@fmt.Memory, Int32) -> String
 
 pub fn tokenize(BytesView) -> Array[(Token, Position, Position)]
 
-pub fn tokenize_body(BytesView, start_bytes_offset~ : Int) -> LexResult[LexBody]
+pub fn tokenize_body(BytesView, start_bytes_offset~ : Int32) -> LexResult[LexBody]
 
 pub fn tokenize_file(BytesView) -> LexResult[LexFile] raise LexError
 
-pub fn tokenize_header(BytesView, start_bytes_offset~ : Int) -> LexResult[LexHeader] raise LexError
+pub fn tokenize_header(BytesView, start_bytes_offset~ : Int32) -> LexResult[LexHeader] raise LexError
 
 pub fn tokenize_pdf_hexadecimal_string(BytesView) -> Bytes
 
-pub fn tokenize_pdf_literal_string(BytesView) -> (Bytes, Int)
+pub fn tokenize_pdf_literal_string(BytesView) -> (Bytes, Int32)
 
-pub fn tokenize_pdf_name(BytesView) -> (Bytes, Int)
+pub fn tokenize_pdf_name(BytesView) -> (Bytes, Int32)
 
-pub fn tokenize_startxref(BytesView, Int) -> LexResult[Int] raise LexError
+pub fn tokenize_startxref(BytesView, Int32) -> LexResult[Int32] raise LexError
 
-pub fn tokenize_trailer(BytesView, Int) -> LexResult[BytesView] raise LexError
+pub fn tokenize_trailer(BytesView, Int32) -> LexResult[BytesView] raise LexError
 
-pub fn tokenize_xref_entry(BytesView, start_bytes_offset~ : Int) -> LexResult[LexXRefEntry] raise LexError
+pub fn tokenize_xref_entry(BytesView, start_bytes_offset~ : Int32) -> LexResult[LexXRefEntry] raise LexError
 
-pub fn tokenize_xref_table(BytesView, Int) -> LexResult[LexXRefTable] raise LexError
+pub fn tokenize_xref_table(BytesView, Int32) -> LexResult[LexXRefTable] raise LexError
 
 // Errors
-type LexError derive(@debug.Debug)
+#derive(@debug.Debug)
+type LexError
 
 pub suberror ParseError {
   UnexpectedToken(Token, (Position, Position), Array[TokenKind])
@@ -74,7 +75,7 @@ pub fn ContentStream::iter(Self) -> Iter[GraphicOperator]
 pub fn ContentStream::to_stream(Self) -> Stream
 pub fn ContentStream::to_stream_object(Self) -> Object
 pub impl @fmt.Format for ContentStream
-pub impl ToJson for ContentStream
+pub impl @json.ToJson for ContentStream
 
 pub type DICT_BEGIN
 
@@ -85,20 +86,20 @@ pub type EOF
 pub type FALSE
 
 pub(all) struct File {
-  major : Int
-  minor : Int
+  major : Int32
+  minor : Int32
   objects : Array[Object]
   trailer : Object
 }
 pub impl @fmt.Format for File
-pub impl ToJson for File
+pub impl @json.ToJson for File
 
 pub type GREATER_THAN_SIGN
 
 pub(all) enum GraphicOperator {
   Op_w(Double)
-  Op_J(Int)
-  Op_j(Int)
+  Op_J(Int32)
+  Op_j(Int32)
   Op_M(Double)
   Op_d(Array[Double], Double)
   Op_ri(Bytes)
@@ -133,7 +134,7 @@ pub(all) enum GraphicOperator {
   Op_Tz(Double)
   Op_TL(Double)
   Op_Tf(Bytes, Double)
-  Op_Tr(Int)
+  Op_Tr(Int32)
   Op_Ts(Double)
   Op_Td(Double, Double)
   Op_TD(Double, Double)
@@ -173,11 +174,11 @@ pub(all) enum GraphicOperator {
   Op_Comment(Bytes)
 }
 pub impl @fmt.Format for GraphicOperator
-pub impl ToJson for GraphicOperator
+pub impl @json.ToJson for GraphicOperator
 
 pub(all) struct INDIRECT {
-  object_num : Int
-  generation_num : Int
+  object_num : Int32
+  generation_num : Int32
 }
 
 pub type LEFT_CURLY_BRACE
@@ -188,63 +189,71 @@ pub type LEFT_SQUARE_BRACKET
 
 pub type LESS_THAN_SIGN
 
-type LexBody derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type LexBody
 pub fn LexBody::from(Array[LexObj]) -> Self
 #alias("_[_]")
-pub fn LexBody::get(Self, Int) -> LexObj
+pub fn LexBody::get(Self, Int32) -> LexObj
 pub fn LexBody::iter(Self) -> Iter[LexObj]
-pub fn LexBody::length(Self) -> Int
-pub impl ToJson for LexBody
+pub fn LexBody::length(Self) -> Int32
+pub impl @json.ToJson for LexBody
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LexEntryState {
   InUse
   Free
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexEntryState
+}
+pub impl @json.ToJson for LexEntryState
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LexFile {
   header : LexHeader
   body : LexBody
   xref_table : LexXRefTable
   trailer : BytesView
-  start_xref_bytes_offset : Int
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexFile
+  start_xref_bytes_offset : Int32
+}
+pub impl @json.ToJson for LexFile
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LexHeader {
-  major : Int
-  minor : Int
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexHeader
+  major : Int32
+  minor : Int32
+}
+pub impl @json.ToJson for LexHeader
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LexObj {
-  start_bytes_offset : Int
-  object_num : Int
-  generation_num : Int
+  start_bytes_offset : Int32
+  object_num : Int32
+  generation_num : Int32
   obj_bytes : BytesView
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexObj
+}
+pub impl @json.ToJson for LexObj
 
+#derive(@debug.Debug)
 pub(all) struct LexResult[T] {
   value : T
-  start_bytes_offset : Int
-  end_bytes_offset : Int
+  start_bytes_offset : Int32
+  end_bytes_offset : Int32
   rest : BytesView
-} derive(@debug.Debug)
-pub impl[T : ToJson] ToJson for LexResult[T]
+}
+pub impl[T : @json.ToJson] @json.ToJson for LexResult[T]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LexXRefEntry {
-  bytes_offset : Int
-  generation_num : Int
+  bytes_offset : Int32
+  generation_num : Int32
   state : LexEntryState
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexXRefEntry
+}
+pub impl @json.ToJson for LexXRefEntry
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LexXRefTable {
   entries : Array[LexXRefEntry]
-  start_num : Int
-} derive(Eq, @debug.Debug)
-pub impl ToJson for LexXRefTable
+  start_num : Int32
+}
+pub impl @json.ToJson for LexXRefTable
 
 pub type NULL
 
@@ -253,24 +262,26 @@ pub type NULL
 #alias(PDF_Dict)
 #alias(PDF_Obj)
 #alias(PDF_Stream)
+#derive(@json.ToJson)
 pub(all) enum Object {
   Null
   Boolean(Bool)
-  Integer(Int)
+  Integer(Int32)
   Real(Double)
   String(Bytes)
   Name(Bytes)
   Array(Array[Object])
   Dictionary(Array[(Bytes, Object)])
   Stream(Object, Stream)
-  Indirect(Int)
-} derive(ToJson)
+  Indirect(Int32)
+}
 pub impl @fmt.Format for Object
 
+#derive(@debug.Debug, @json.FromJson, @json.ToJson)
 pub struct Position {
-  row : Int
-  col : Int
-} derive(ToJson, @debug.Debug, @json.FromJson)
+  row : Int32
+  col : Int32
+}
 pub impl Show for Position
 
 pub type RIGHT_CURLY_BRACE
@@ -300,9 +311,10 @@ pub(all) enum StandardFont {
 pub fn StandardFont::to_pdf_dictionary(Self) -> Object
 pub fn StandardFont::to_pdf_name(Self) -> Object
 pub impl Show for StandardFont
-pub impl ToJson for StandardFont
+pub impl @json.ToJson for StandardFont
 
-pub(all) struct Stream(Bytes) derive(ToJson)
+#derive(@json.ToJson)
+pub(all) struct Stream(Bytes)
 
 pub type TRUE
 
@@ -321,7 +333,7 @@ pub(all) enum Token {
   NULL
   TRUE
   FALSE
-  INTEGER(Int)
+  INTEGER(Int32)
   REAL(Double)
   STRING(Bytes)
   NAME(Bytes)
@@ -333,6 +345,7 @@ pub fn Token::kind(Self) -> TokenKind
 pub impl Show for Token
 pub impl @debug.Debug for Token
 
+#derive(Eq)
 pub(all) enum TokenKind {
   TK_LEFT_PARENTHESIS
   TK_RIGHT_PARENTHESIS
@@ -355,7 +368,7 @@ pub(all) enum TokenKind {
   TK_INDIRECT
   TK_STREAM_BYTES
   TK_EOF
-} derive(Eq)
+}
 pub impl Show for TokenKind
 
 pub(all) struct TransformMatrix {
@@ -366,12 +379,12 @@ pub(all) struct TransformMatrix {
   e : Double
   f : Double
 }
-pub impl ToJson for TransformMatrix
+pub impl @json.ToJson for TransformMatrix
 
 // Type aliases
 pub type DictEntries = Array[(Bytes, Object)]
 
-pub type INTEGER = Int
+pub type INTEGER = Int32
 
 pub type NAME = Bytes
 

@@ -39,8 +39,8 @@ pub type RIGHT_SQUARE_BRACKET
 ///|
 /// Terminal symbol:  
 pub(all) struct INDIRECT {
-  object_num : Int
-  generation_num : Int
+  object_num : Int32
+  generation_num : Int32
 }
 
 ///|
@@ -85,7 +85,7 @@ pub type NULL
 
 ///|
 /// Non-terminal symbol: Integer represented as Int
-pub type INTEGER = Int
+pub type INTEGER = Int32
 
 ///|
 /// Non-terminal symbol: Real number represented as Double

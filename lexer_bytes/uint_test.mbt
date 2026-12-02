@@ -15,10 +15,10 @@
 ///|
 fn tokenize_uint64_as_result(
   s : BytesView,
-  base? : Int = 0,
-) -> Result[(UInt64, Int), String] {
+  base~ : Int32 = 0,
+) -> Result[(UInt64, Int32), String] {
   Ok(@lexer_bytes.tokenize_uint64(s, base~)) catch {
-    error => Err(error.to_string())
+    error => Err(Show::to_string(error))
   }
 }
 

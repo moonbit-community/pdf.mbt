@@ -14,9 +14,9 @@
 
 ///|
 priv struct FloatInfo {
-  mantissa_bits : Int
-  exponent_bits : Int
-  bias : Int
+  mantissa_bits : Int32
+  exponent_bits : Int32
+  bias : Int32
 }
 
 ///|
@@ -68,7 +68,7 @@ let max_mantissa_fast_path : UInt64 = 2UL << mantissa_explicit_bits
 ///
 /// An exponent value exp scales the mantissa (significand) by 10^exp.
 /// For example, "1.23e2" represents 1.23 × 10² = 123.
-pub fn tokenize_double(str : BytesView) -> (Double, Int) raise LexError {
+pub fn tokenize_double(str : BytesView) -> (Double, Int32) raise LexError {
   if str.length() == 0 {
     syntax_err()
   }
@@ -123,7 +123,7 @@ let table : FixedArray[Double] = [
 ]
 
 ///|
-fn pow10_fast_path(exponent : Int) -> Double {
+fn pow10_fast_path(exponent : Int32) -> Double {
   table[exponent & 31]
 }
 
@@ -139,7 +139,7 @@ fn Number::try_fast_path(self : Number) -> Double? {
   if self.is_fast_path() {
     let mut value = if self.exponent <= max_exponent_fast_path {
       // normal fast path
-      let value = Double::convert_uint64(self.mantissa)
+      let value = self.mantissa.to_double()
       if self.exponent < 0L {
         value / pow10_fast_path(-self.exponent.to_int())
       } else {
@@ -156,8 +156,7 @@ fn Number::try_fast_path(self : Number) -> Double? {
       if mantissa > max_mantissa_fast_path {
         return None
       }
-      Double::convert_uint64(mantissa) *
-      pow10_fast_path(max_exponent_fast_path.to_int())
+      mantissa.to_double() * pow10_fast_path(max_exponent_fast_path.to_int())
     }
     if self.negative {
       value = -value
@@ -170,7 +169,7 @@ fn Number::try_fast_path(self : Number) -> Double? {
 
 ///|
 test "tokenize_double" {
-  let tests : Array[(BytesView, Result[(Double, Int), String])] = [
+  let tests : Array[(BytesView, Result[(Double, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"1x", Err(syntax_err_str)),
     (b"1.1.", Err(syntax_err_str)),
@@ -280,7 +279,7 @@ test "tokenize_double" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_double(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )

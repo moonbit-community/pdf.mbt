@@ -13,7 +13,7 @@
 // limitations under the License.
 
 ///|
-const UINT_MAX : UInt = 0xffffffff
+const UINT_MAX : UInt32 = 0xffffffff
 
 ///|
 const UINT64_MAX : UInt64 = 0xffffffffffffffffUL
@@ -42,8 +42,8 @@ const UINT64_MAX : UInt64 = 0xffffffffffffffffUL
 /// 
 pub fn tokenize_uint64(
   str : BytesView,
-  base? : Int = 0,
-) -> (UInt64, Int) raise LexError {
+  base~ : Int32 = 0,
+) -> (UInt64, Int32) raise LexError {
   guard str != b"" else { syntax_err() }
   let original_length = str.length()
   if str is [b'+' | b'-', ..] {
@@ -60,8 +60,8 @@ pub fn tokenize_uint64(
     _ => UINT64_MAX / num_base.to_uint64() + 1
   }
   let has_digit = rest
-    is ([b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z', ..]
-    | [b'_', b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z', ..])
+    is ([b'0'..<=b'9' | b'a'..<=b'z' | b'A'..<=b'Z', ..]
+    | [b'_', b'0'..<=b'9' | b'a'..<=b'z' | b'A'..<=b'Z', ..])
   guard has_digit else { syntax_err() }
   let result = for rest = rest, acc = 0UL, allow_underscore = allow_underscore {
     match (rest, acc, allow_underscore) {
@@ -73,9 +73,9 @@ pub fn tokenize_uint64(
       ([c, .. rest], acc, _) => {
         let c = c.to_int()
         let d = match c {
-          '0'..='9' => c - '0'
-          'a'..='z' => c + (10 - 'a')
-          'A'..='Z' => c + (10 - 'A')
+          '0'..<='9' => c - '0'
+          'a'..<='z' => c + (10 - 'a')
+          'A'..<='Z' => c + (10 - 'A')
           _ => syntax_err()
         }
         guard d < num_base else { syntax_err() }
@@ -93,10 +93,10 @@ pub fn tokenize_uint64(
 ///|
 fn tokenize_uint64_as_result(
   str : BytesView,
-  base? : Int = 0,
-) -> Result[(UInt64, Int), String] {
+  base~ : Int32 = 0,
+) -> Result[(UInt64, Int32), String] {
   Ok(tokenize_uint64(str, base~)) catch {
-    error => Err(error.to_string())
+    error => Err(Show::to_string(error))
   }
 }
 
@@ -105,8 +105,8 @@ fn tokenize_uint64_as_result(
 /// If the `~base` argument is 0, the base will be inferred by the prefix.
 pub fn tokenize_uint(
   str : BytesView,
-  base? : Int = 0,
-) -> (UInt, Int) raise LexError {
+  base~ : Int32 = 0,
+) -> (UInt32, Int32) raise LexError {
   let (n, len) = tokenize_uint64(str, base~)
   if n > UINT_MAX.to_uint64() {
     range_err()
@@ -116,7 +116,7 @@ pub fn tokenize_uint(
 
 ///|
 test "tokenize_uint64" {
-  let tests : Array[(BytesView, Result[(UInt64, Int), String])] = [
+  let tests : Array[(BytesView, Result[(UInt64, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"0", Ok((0UL, 1))),
     (b"-0", Err(syntax_err_str)),
@@ -139,7 +139,7 @@ test "tokenize_uint64" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_uint64(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )
@@ -148,7 +148,7 @@ test "tokenize_uint64" {
 
 ///|
 test "tokenize_uint64_base" {
-  let tests : Array[(BytesView, Int, Result[(UInt64, Int), String])] = [
+  let tests : Array[(BytesView, Int32, Result[(UInt64, Int32), String])] = [
     (b"", 0, Err(syntax_err_str)),
     (b"0", 0, Ok((0UL, 1))),
     (b"1", 0, Ok((1UL, 1))),
@@ -243,7 +243,7 @@ test "tokenize_uint64_base" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_uint64(t.0, base=t.1)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.2,
     )
@@ -252,7 +252,7 @@ test "tokenize_uint64_base" {
 
 ///|
 test "tokenize_uint" {
-  let tests : Array[(BytesView, Result[(UInt, Int), String])] = [
+  let tests : Array[(BytesView, Result[(UInt32, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"0", Ok((0, 1))),
     (b"-0", Err(syntax_err_str)),
@@ -278,7 +278,7 @@ test "tokenize_uint" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_uint(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )

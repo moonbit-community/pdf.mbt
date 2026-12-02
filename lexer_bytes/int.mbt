@@ -30,8 +30,8 @@ const INT64_MAX = 0x7fffffffffffffffL
 /// The boolean flag `allow_underscore` is used to check validity of underscores.
 fn check_and_consume_base(
   view : BytesView,
-  base : Int,
-) -> (Int, BytesView, Bool) raise LexError {
+  base : Int32,
+) -> (Int32, BytesView, Bool) raise LexError {
   // if the base is not given, we need to determine it from the prefix
   if base == 0 {
     match view {
@@ -46,7 +46,7 @@ fn check_and_consume_base(
       [b'0', b'x' | b'X', .. rest] if base == 16 => (16, rest, true)
       [b'0', b'o' | b'O', .. rest] if base == 8 => (8, rest, true)
       [b'0', b'b' | b'B', .. rest] if base == 2 => (2, rest, true)
-      _ => if base is (2..=36) { (base, view, false) } else { base_err() }
+      _ => if base is (2..<=36) { (base, view, false) } else { base_err() }
     }
   }
 }
@@ -54,10 +54,10 @@ fn check_and_consume_base(
 ///|
 fn tokenize_int64_as_result(
   str : BytesView,
-  base? : Int = 0,
-) -> Result[(Int64, Int), String] {
+  base~ : Int32 = 0,
+) -> Result[(Int64, Int32), String] {
   Ok(tokenize_int64(str, base~)) catch {
-    error => Err(error.to_string())
+    error => Err(Show::to_string(error))
   }
 }
 
@@ -102,8 +102,8 @@ test {
 /// 
 pub fn tokenize_int64(
   str : BytesView,
-  base? : Int = 0,
-) -> (Int64, Int) raise LexError {
+  base~ : Int32 = 0,
+) -> (Int64, Int32) raise LexError {
   guard str != b"" else { syntax_err() }
   let original_length = str.length()
   let (neg, rest) = match str {
@@ -118,8 +118,8 @@ pub fn tokenize_int64(
   // calculate overflow threshold
   let overflow_threshold = overflow_threshold(num_base, neg)
   let has_digit = rest
-    is ([b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z', ..]
-    | [b'_', b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z', ..])
+    is ([b'0'..<=b'9' | b'a'..<=b'z' | b'A'..<=b'Z', ..]
+    | [b'_', b'0'..<=b'9' | b'a'..<=b'z' | b'A'..<=b'Z', ..])
   guard has_digit else { syntax_err() }
   // convert
   let result = for rest = rest, acc = 0L, allow_underscore = allow_underscore {
@@ -132,9 +132,9 @@ pub fn tokenize_int64(
       ([c, .. rest], acc, _) => {
         let c = c.to_int()
         let d = match c {
-          '0'..='9' => c - '0'
-          'a'..='z' => c + (10 - 'a')
-          'A'..='Z' => c + (10 - 'A')
+          '0'..<='9' => c - '0'
+          'a'..<='z' => c + (10 - 'a')
+          'A'..<='Z' => c + (10 - 'A')
           _ => syntax_err()
         }
         guard d < num_base else { syntax_err() }
@@ -161,8 +161,8 @@ pub fn tokenize_int64(
 /// If the `~base` argument is 0, the base will be inferred by the prefix.
 pub fn tokenize_int(
   str : BytesView,
-  base? : Int = 0,
-) -> (Int, Int) raise LexError {
+  base~ : Int32 = 0,
+) -> (Int32, Int32) raise LexError {
   let (n, len) = tokenize_int64(str, base~)
   if n < INT_MIN.to_int64() || n > INT_MAX.to_int64() {
     range_err()
@@ -193,7 +193,7 @@ fn check_underscore(str : BytesView) -> Bool {
   // 'e' and 'E' are valid hex digits
   // but are not treated as digits in decimal BytesViews since they're used for scientific notation
   fn is_digit(c : Byte) -> Bool {
-    c is (b'0'..=b'9') || (hex && c is (b'a'..=b'f' | b'A'..=b'F'))
+    c is (b'0'..<=b'9') || (hex && c is (b'a'..<=b'f' | b'A'..<=b'F'))
   }
 
   // Track whether the previous character was an underscore
@@ -227,7 +227,7 @@ fn check_underscore(str : BytesView) -> Bool {
 // Determine the base of the value.
 
 ///|
-fn determine_base(s : BytesView) -> Int {
+fn determine_base(s : BytesView) -> Int32 {
   match s {
     [b'0', b'x' | b'X', ..] => 16
     [b'0', b'o' | b'O', ..] => 8
@@ -237,7 +237,7 @@ fn determine_base(s : BytesView) -> Int {
 }
 
 ///|
-fn overflow_threshold(base : Int, neg : Bool) -> Int64 {
+fn overflow_threshold(base : Int32, neg : Bool) -> Int64 {
   if !neg {
     if base == 10 {
       INT64_MAX / 10L + 1L
@@ -283,7 +283,7 @@ test "determine_base" {
 
 ///|
 test "tokenize_int64" {
-  let tests : Array[(BytesView, Result[(Int64, Int), String])] = [
+  let tests : Array[(BytesView, Result[(Int64, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"0", Ok((0L, 1))),
     (b"-0", Ok((0L, 2))),
@@ -314,7 +314,7 @@ test "tokenize_int64" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_int64(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )
@@ -323,7 +323,7 @@ test "tokenize_int64" {
 
 ///|
 test "tokenize_int64_base" {
-  let tests : Array[(BytesView, Int, Result[(Int64, Int), String])] = [
+  let tests : Array[(BytesView, Int32, Result[(Int64, Int32), String])] = [
     (b"", 0, Err(syntax_err_str)),
     (b"0", 0, Ok((0L, 1))),
     (b"-0", 0, Ok((0L, 2))),
@@ -438,7 +438,7 @@ test "tokenize_int64_base" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_int64(t.0, base=t.1)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.2,
     )
@@ -447,7 +447,7 @@ test "tokenize_int64_base" {
 
 ///|
 test "tokenize_int" {
-  let tests : Array[(BytesView, Result[(Int, Int), String])] = [
+  let tests : Array[(BytesView, Result[(Int32, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"0", Ok((0, 1))),
     (b"-0", Ok((0, 2))),
@@ -478,7 +478,7 @@ test "tokenize_int" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_int(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )

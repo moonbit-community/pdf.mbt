@@ -57,9 +57,9 @@ fn multiple_pages(contents : Array[ContentStream]) -> @pdf.File {
 fn make_content_and_page(
   content : ContentStream,
   parent~ : @pdf.Object,
-  start_id~ : Int,
+  start_id~ : Int32,
   resources~ : Array[(Bytes, @pdf.Object)],
-) -> (@pdf.Object, @pdf.Object, Int) {
+) -> (@pdf.Object, @pdf.Object, Int32) {
   let content_id = start_id
   let page_id = start_id + 1
   let content_stream = content.to_stream_object()

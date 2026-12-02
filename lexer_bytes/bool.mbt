@@ -14,7 +14,7 @@
 
 ///|
 /// Parse a BytesView and return the represented boolean value and advance length, or an error.
-pub fn tokenize_bool(str : BytesView) -> (Bool, Int) raise LexError {
+pub fn tokenize_bool(str : BytesView) -> (Bool, Int32) raise LexError {
   match str {
     b"1" | b"t" | b"T" | b"true" | b"TRUE" | b"True" => (true, str.length())
     b"0" | b"f" | b"F" | b"false" | b"FALSE" | b"False" => (false, str.length())
@@ -24,7 +24,7 @@ pub fn tokenize_bool(str : BytesView) -> (Bool, Int) raise LexError {
 
 ///|
 test "tokenize_bool" {
-  let tests : Array[(BytesView, Result[(Bool, Int), String])] = [
+  let tests : Array[(BytesView, Result[(Bool, Int32), String])] = [
     (b"", Err(syntax_err_str)),
     (b"zutomayo", Err(syntax_err_str)),
     (b"0", Ok((false, 1))),
@@ -44,7 +44,7 @@ test "tokenize_bool" {
     let t = tests[i]
     @debug.assert_eq(
       Ok(tokenize_bool(t.0)) catch {
-        error => Err(error.to_string())
+        error => Err(Show::to_string(error))
       },
       t.1,
     )

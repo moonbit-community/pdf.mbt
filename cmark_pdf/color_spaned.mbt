@@ -1,8 +1,9 @@
 ///|
+#derive(Debug, ToJson)
 struct ColorSpaned {
   text : Bytes
   style : TokenStyle
-} derive(Debug, ToJson)
+}
 
 ///|
 fn token_to_color_style(tok : @tokens.Token) -> TokenStyle {
@@ -28,9 +29,6 @@ fn token_to_color_style(tok : @tokens.Token) -> TokenStyle {
     | TRY
     | CATCH
     | ASYNC
-    | TYPEALIAS
-    | TRAITALIAS
-    | FNALIAS
     | AS
     | FN
     | IF
@@ -107,7 +105,7 @@ fn from_cmark_code_block(block : @cmark.CodeBlock) -> Array[Array[ColorSpaned]] 
         dot +
         pdf_bytes_of_string(s.to_owned())
       let style = token_to_color_style(token)
-      let cs = ColorSpaned::{ text: bytes, style }
+      let cs = ColorSpaned::{ text: bytes, style, }
       cs_line.push(cs)
       prev_col = end
     }
