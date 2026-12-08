@@ -88,13 +88,13 @@ test "@lexer_bytes.tokenize_int64/base_parsing" {
 }
 
 ///|
-test "panic @lexer_bytes.tokenize_int64/invalid_input" {
+test "@lexer_bytes.tokenize_int64/invalid_input" {
   // Empty BytesView
-  ignore(@lexer_bytes.tokenize_int64(b""))
+  @debug.assert_eq(tokenize_tuple_as_result(b""), Err(syntax_err))
   // Invalid characters for given base
-  ignore(@lexer_bytes.tokenize_int64(b"2", base=2))
+  @debug.assert_eq(tokenize_tuple_as_result(b"2", base=2), Err(syntax_err))
   // Invalid base
-  ignore(@lexer_bytes.tokenize_int64(b"123", base=37))
+  @debug.assert_eq(tokenize_tuple_as_result(b"123", base=37), Err(base_err))
 }
 
 ///|
@@ -135,8 +135,8 @@ test "@lexer_bytes.tokenize_int64/boundary_cases" {
 }
 
 ///|
-test "panic @lexer_bytes.tokenize_int64/invalid_base" {
-  ignore(@lexer_bytes.tokenize_int64(b"12345x"))
+test "@lexer_bytes.tokenize_int64/invalid_trailing_character" {
+  @debug.assert_eq(tokenize_tuple_as_result(b"12345x"), Err(syntax_err))
 }
 
 ///|
