@@ -51,16 +51,22 @@ test "@lexer_bytes.tokenize_uint64/underscore" {
 }
 
 ///|
-test "panic @lexer_bytes.tokenize_uint64/errors" {
+test "@lexer_bytes.tokenize_uint64/errors" {
   // Empty BytesView
-  ignore(@lexer_bytes.tokenize_uint64(b""))
+  @debug.assert_eq(tokenize_uint64_as_result(b""), Err("invalid syntax"))
   // Invalid base
-  ignore(@lexer_bytes.tokenize_uint64(b"123", base=37))
+  @debug.assert_eq(
+    tokenize_uint64_as_result(b"123", base=37),
+    Err("invalid base"),
+  )
   // Signs not allowed
-  ignore(@lexer_bytes.tokenize_uint64(b"+123"))
-  ignore(@lexer_bytes.tokenize_uint64(b"-123"))
+  @debug.assert_eq(tokenize_uint64_as_result(b"+123"), Err("invalid syntax"))
+  @debug.assert_eq(tokenize_uint64_as_result(b"-123"), Err("invalid syntax"))
   // Range error (overflow)
-  ignore(@lexer_bytes.tokenize_uint64(b"18446744073709551616"))
+  @debug.assert_eq(
+    tokenize_uint64_as_result(b"18446744073709551616"),
+    Err("value out of range"),
+  )
 }
 
 ///|
