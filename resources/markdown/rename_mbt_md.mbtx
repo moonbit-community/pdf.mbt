@@ -1,0 +1,135 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+----
+
+///|
+/// Script to rename files from `.mbt.md` extension to `.md` extension.
+/// Finds all files ending with `.mbt.md` in the target directory
+/// and its subdirectories, then renames them to `.md`.
+fn join_path(dir : String, name : String) -> String {
+  @path.Path(dir).join(@path.Path(name)).normalize().to_string()
+}
+
+///|
+async fn collect_mbt_md_files(dir : String, out : Array[String]) -> Unit {
+  let entries = @fs.readdir(dir) catch { _ => return }
+  for entry in entries {
+    let full_path = join_path(dir, entry)
+    let entry_kind = Some(@fs.kind(full_path, follow_symlink=false)) catch {
+      _ => None
+    }
+    match entry_kind {
+      Some(Directory) => collect_mbt_md_files(full_path, out)
+      Some(_) =>
+        if entry.has_suffix(".mbt.md") && entry != ".mbt.md" {
+          out.push(full_path)
+        }
+      None => ()
+    }
+  }
+}
+
+///|
+fn print_usage() -> Unit {
+  println(
+    "Usage: moon run resources/markdown/rename_mbt_md.mbtx -- [directory]",
+  )
+  println(
+    "  directory: Optional directory to search in (default: current directory)",
+  )
+}
+
+///|
+async fn rename_mbt_md_files(directory : String) -> Bool {
+  if !@fs.exists(directory) {
+    println("Error: Directory '\{directory}' does not exist.")
+    return false
+  }
+  let is_dir = try (@fs.kind(directory) is Directory) catch {
+    _ => false
+  }
+  if !is_dir {
+    println("Error: '\{directory}' is not a directory.")
+    return false
+  }
+  let mbt_md_files : Array[String] = []
+  collect_mbt_md_files(directory, mbt_md_files)
+  mbt_md_files.sort_by(String::lexical_compare)
+  if mbt_md_files.is_empty() {
+    println("No .mbt.md files found.")
+    return true
+  }
+  println("Found \{mbt_md_files.length()} .mbt.md file(s):")
+  let mut renamed_count = 0
+  let errors : Array[String] = []
+  for file_path in mbt_md_files {
+    guard file_path.strip_suffix(".mbt.md") is Some(stem) else { continue }
+    let new_path = "\{stem}.md"
+    println("  \{file_path} -> \{new_path}")
+    if @fs.exists(new_path) {
+      println(
+        "    Warning: Target file '\{new_path}' already exists. Skipping.",
+      )
+      errors.push("Target exists: \{new_path}")
+      continue
+    }
+    try @fs.rename(file_path, new_path, replace=false) catch {
+      err => {
+        let error_msg = "Failed to rename \{file_path}: \{err}"
+        println("    ✗ Error: \{err}")
+        errors.push(error_msg)
+      }
+    } noraise {
+      _ => {
+        renamed_count += 1
+        println("    ✓ Renamed successfully")
+      }
+    }
+  }
+  println("")
+  println("Summary:")
+  println("  Files found: \{mbt_md_files.length()}")
+  println("  Files renamed: \{renamed_count}")
+  println("  Errors: \{errors.length()}")
+  if !errors.is_empty() {
+    println("")
+    println("Errors encountered:")
+    for error in errors {
+      println("  - \{error}")
+    }
+    return false
+  }
+  true
+}
+
+///|
+fn main {
+  let args = @env.args()
+  if args.length() == 2 && (args[1] == "-h" || args[1] == "--help") {
+    print_usage()
+    return
+  }
+  if args.length() > 2 {
+    print_usage()
+    @env.exit(1)
+  }
+  let directory = if args.length() == 2 { args[1] } else { "." }
+  let abs_dir = @path.Path(directory).resolve().to_string() catch {
+      _ => directory
+    }
+  println("Renaming .mbt.md files to .md in directory: \{abs_dir}")
+  println(String::make(60, '-'))
+  let success = rename_mbt_md_files(directory)
+  if success {
+    println("")
+    println("Operation completed successfully!")
+  } else {
+    println("")
+    println("Operation completed with errors!")
+    @env.exit(1)
+  }
+}
