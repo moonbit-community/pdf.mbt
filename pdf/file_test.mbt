@@ -322,7 +322,6 @@ test (t : @test.Test) {
   )
   let offset = @fmt.write(pdf, buf, 0)
   let pdf_file = bytes_of_memory(buf, offset)
-  @fs.write_bytes_to_file("./output/hello.pdf", pdf_file)
   t.writeln(pdf_file)
   t.snapshot(filename="hello.pdf.bytes")
 }
@@ -381,7 +380,6 @@ test "image" (t : @test.Test) {
   let pdf = make_pdf(Indirect(3), [stm, pages, catalog, page, image, icc])
   let offset = @fmt.write(pdf, buf, 0)
   let bytes = bytes_of_memory(buf, offset)
-  @fs.write_bytes_to_file("./output/ocaml.pdf", bytes)
   t.writeln(bytes)
   t.snapshot(filename="ocaml.pdf.bytes")
 }
